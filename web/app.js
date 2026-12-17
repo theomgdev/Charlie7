@@ -182,11 +182,19 @@ const cache = {};
 // Wikipedia markup → readable prose (templates, tables, refs and links removed).
 function cleanWiki(s) {
   s = s.replace(/<ref[^>]*\/>/g, '').replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, '').replace(/<!--[\s\S]*?-->/g, '');
-  let out = '', depth = 0;
+  // Drop {{templates}}, nested ones included. A template left unclosed in the source would
+  // otherwise swallow everything after it, so one that does not close within 20k chars is skipped.
+  let out = '';
   for (let i = 0; i < s.length; i++) {
-    if (s[i] === '{' && s[i + 1] === '{') { depth++; i++; continue; }
-    if (s[i] === '}' && s[i + 1] === '}' && depth) { depth--; i++; continue; }
-    if (!depth) out += s[i];
+    if (s[i] === '{' && s[i + 1] === '{') {
+      let depth = 0, j = i, end = -1;
+      for (const stop = Math.min(s.length, i + 20000); j < stop; j++) {
+        if (s[j] === '{' && s[j + 1] === '{') { depth++; j++; } else if (s[j] === '}' && s[j + 1] === '}') { j++; if (--depth === 0) { end = j; break; } }
+      }
+      i = end >= 0 ? end : i + 1;
+      continue;
+    }
+    out += s[i];
   }
   return out
     .replace(/\{\|[\s\S]*?\|\}/g, '')
