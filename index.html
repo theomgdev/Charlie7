@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charlie7: text generation without neural networks</title>
+<meta name="description" content="A language model built only from statistics and algorithms: Kneser–Ney, Pitman–Yor, long-range match models and online Bayesian mixing. No neural networks. Runs in your browser.">
+<meta property="og:title" content="Charlie7: text generation without neural networks">
+<meta property="og:description" content="Statistics and algorithms only. Matches a small transformer on Tiny Shakespeare, compresses better than PPMd, runs in your browser.">
+<link rel="icon" href="web/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><use href="web/icon.svg#mark"/></svg>
+    <div>
+      <strong>Charlie7</strong>
+      <span class="tag" data-i18n="tagline">text generation with statistics, not neural networks</span>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-write" aria-controls="panel-write" aria-selected="true" data-i18n="tabWrite">Write</button>
+    <button role="tab" id="tab-why" aria-controls="panel-why" aria-selected="false" data-i18n="tabWhy">Why this word?</button>
+    <button role="tab" id="tab-zip" aria-controls="panel-zip" aria-selected="false" data-i18n="tabZip">Compress</button>
+    <button role="tab" id="tab-proof" aria-controls="panel-proof" aria-selected="false" data-i18n="tabProof">Proof</button>
+    <button role="tab" id="tab-how" aria-controls="panel-how" aria-selected="false" data-i18n="tabHow">How it works</button>
+  </nav>
+  <div class="tools">
+    <label class="switch" title="Show every setting">
+      <input type="checkbox" id="pro"><span data-i18n="pro">Pro mode</span>
+    </label>
+    <button class="lang" id="lang" aria-label="Türkçe / English">TR</button>
+    <a class="gh" href="https://github.com/theomgdev/Charlie7" aria-label="GitHub repository">GitHub</a>
+  </div>
+</header>
+
+<main id="main">
+  <!-- model strip: always visible -->
+  <section class="model" aria-labelledby="model-h">
+    <h2 id="model-h" class="sr" data-i18n="modelH">Model</h2>
+    <div class="step"><span class="n">1</span><span data-i18n="step1">Pick something for it to read</span></div>
+    <div class="corpora" role="radiogroup" aria-label="Training text">
+      <label class="corpus"><input type="radio" name="corpus" value="shakespeare" checked>
+        <b data-i18n="cShak">Shakespeare</b><small data-i18n="cShakD">1.1 MB of plays, the classic benchmark</small></label>
+      <label class="corpus"><input type="radio" name="corpus" value="ottoman">
+        <b data-i18n="cOtt">Ottoman history (Turkish)</b><small data-i18n="cOttD">2.6 MB of Turkish Wikipedia, the 2024 data</small></label>
+      <label class="corpus"><input type="radio" name="corpus" value="own">
+        <b data-i18n="cOwn">Your own text</b><small data-i18n="cOwnD">paste or drop a .txt file, it never leaves your device</small></label>
+    </div>
+    <div class="own" id="own" hidden>
+      <textarea id="ownText" rows="5" spellcheck="false" data-i18n-ph="ownPh" placeholder="Paste a few pages of text here (more is better: 100 KB and up), or drop a .txt file."></textarea>
+      <input type="file" id="ownFile" accept=".txt,.md,.csv,.json,.js,.html,text/*">
+    </div>
+    <div class="pro-only settings" id="modelSettings">
+      <label><span data-i18n="preset">Preset</span>
+        <select id="preset">
+          <option value="default" data-i18n="pDefault">default (best, ~200 MB for 1 MB of text)</option>
+          <option value="small" data-i18n="pSmall">small (fast, lighter)</option>
+          <option value="large" data-i18n="pLarge">large (more experts)</option>
+          <option value="kn" data-i18n="pKn">Kneser–Ney only (baseline)</option>
+        </select></label>
+      <label><span data-i18n="order">Longest n-gram</span> <input type="number" id="order" min="1" max="16" placeholder="8"></label>
+      <label><span data-i18n="matchLens">Match lengths</span> <input type="text" id="matchLens" placeholder="5,10,16,32"></label>
+      <label><span data-i18n="limit">Read at most (characters)</span> <input type="number" id="limit" min="1000" step="1000" placeholder="all"></label>
+    </div>
+    <div class="trainrow">
+      <button class="primary" id="train" data-i18n="train">Teach it</button>
+      <div class="progress" aria-live="polite">
+        <div class="bar"><i id="bar"></i></div>
+        <span id="trainMsg" data-i18n="trainIdle">Takes about 10–20 seconds for Shakespeare. Everything runs on your device.</span>
+      </div>
+      <div class="pro-only modelio">
+        <button id="save" disabled data-i18n="saveModel">Save model</button>
+        <label class="filebtn"><span data-i18n="loadModel">Load model</span><input type="file" id="load" accept=".c7m"></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- WRITE -->
+  <section class="panel" id="panel-write" role="tabpanel" aria-labelledby="tab-write">
+    <div class="step"><span class="n">2</span><span data-i18n="step2">Give it a beginning and let it write</span></div>
+    <div class="writegrid">
+      <div class="prompt">
+        <textarea id="prompt" rows="3" spellcheck="false">ROMEO:
+</textarea>
+        <div class="controls">
+          <label class="temp"><span data-i18n="temp">Creativity</span>
+            <input type="range" id="temperature" min="0" max="1.5" step="0.05" value="0.8">
+            <output id="tempOut">0.80</output></label>
+          <label class="pro-only"><span data-i18n="length">Length</span> <input type="number" id="length" value="600" min="1" max="20000"></label>
+          <label class="pro-only"><span>top-k</span> <input type="number" id="topK" value="0" min="0"></label>
+          <label class="pro-only"><span>top-p</span> <input type="number" id="topP" value="1" min="0.05" max="1" step="0.05"></label>
+          <label class="pro-only"><span>min-p</span> <input type="number" id="minP" value="0" min="0" max="0.9" step="0.01"></label>
+          <label class="pro-only"><span data-i18n="maxCopy">Max copy</span> <input type="number" id="maxCopy" value="0" min="0" title="Never copy more than this many characters in a row from the training text (0 = no limit)"></label>
+          <label class="pro-only"><span data-i18n="seed">Seed</span> <input type="number" id="seed" placeholder="random"></label>
+        </div>
+        <div class="btns">
+          <button class="primary" id="generate" data-i18n="generate">Write</button>
+          <button id="stop" disabled data-i18n="stop">Stop</button>
+          <button id="copy" disabled data-i18n="copy">Copy text</button>
+        </div>
+      </div>
+      <div class="outwrap">
+        <div class="legend">
+          <span><i class="sw novel"></i><span data-i18n="lgNew">put together by the model</span></span>
+          <span><i class="sw copy"></i><span data-i18n="lgCopy">continues a passage it read (16+ chars)</span></span>
+          <span class="hint" data-i18n="lgHover">Click a letter to see why it was chosen.</span>
+        </div>
+        <div id="out" class="out" aria-live="polite" tabindex="0"><p class="empty" data-i18n="outEmpty">Press Write. If it has not read anything yet, it reads the text you picked first.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="panel" id="panel-why" role="tabpanel" aria-labelledby="tab-why" hidden>
+    <p class="lead" data-i18n="whyLead">Every prediction is a vote between small, readable experts. Type a beginning and see who voted for what, and how much each one is trusted right now.</p>
+    <div class="whyrow">
+      <input type="text" id="whyCtx" value="To be, or not to " spellcheck="false" aria-label="Context">
+      <button class="primary" id="why" disabled data-i18n="explain">Explain the next letter</button>
+    </div>
+    <div class="whygrid" id="whyOut">
+      <div class="card"><h3 data-i18n="whyPred">What comes next</h3><div id="whyPreds" class="bars"></div></div>
+      <div class="card"><h3 data-i18n="whyExperts">Who is trusted here</h3><div id="whyExp" class="bars"></div></div>
+      <div class="card"><h3 data-i18n="whyCounts">What followed this context in training</h3><div id="whyCounts"></div></div>
+      <div class="card"><h3 data-i18n="whyMatch">Passages it remembers</h3><div id="whyMatch"></div></div>
+    </div>
+  </section>
+
+  <!-- COMPRESS -->
+  <section class="panel" id="panel-zip" role="tabpanel" aria-labelledby="tab-zip" hidden>
+    <p class="lead" data-i18n="zipLead">A model that predicts well can store text in fewer bits: each letter costs −log₂(probability) bits. Charlie7 turns its predictions into a lossless compressor with arithmetic coding. No training needed, it learns as it reads.</p>
+    <div class="ziprow">
+      <label class="filebtn primary"><span data-i18n="zipPick">Choose a file to compress</span><input type="file" id="zipFile"></label>
+      <button id="zipSample" data-i18n="zipSample">Try 200 KB of Shakespeare</button>
+      <label class="filebtn"><span data-i18n="unzipPick">Restore a .c7z file</span><input type="file" id="unzipFile" accept=".c7z"></label>
+    </div>
+    <div class="progress"><div class="bar"><i id="zbar"></i></div><span id="zipMsg" data-i18n="zipIdle">About 40 KB per second. Files stay on your device.</span></div>
+    <table class="results" id="zipTable" hidden>
+      <thead><tr><th data-i18n="method">Method</th><th data-i18n="size">Size</th><th data-i18n="bpb">bits per byte</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- PROOF -->
+  <section class="panel" id="panel-proof" role="tabpanel" aria-labelledby="tab-proof" hidden>
+    <p class="lead" data-i18n="proofLead">Claims need numbers anyone can check. These come from bench/run.js in the repository; the same protocol as nanoGPT's character-level Shakespeare.</p>
+    <div id="proof"></div>
+    <div class="card live">
+      <h3 data-i18n="liveH">Check it yourself, here</h3>
+      <p data-i18n="liveP">Teach the default model Shakespeare with the "Teach it" button above (it reads the first 90%), then score the last 10%, which it has never seen.</p>
+      <button id="liveEval" disabled data-i18n="liveBtn">Score the held-out 10%</button>
+      <p id="liveOut" class="mono"></p>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="panel prose" id="panel-how" role="tabpanel" aria-labelledby="tab-how" hidden>
+    <div data-lang="en">
+      <h2>How Charlie7 writes without a neural network</h2>
+      <p>Charlie7 reads text one character at a time and keeps <em>counts</em>: what came after “ROMEO” last time, what came after “ to be”, which passage this looks like. When it writes, it turns those counts into probabilities and samples the next character. There are no weights trained by gradient descent and no hidden layers. Every number in the model is a count, a probability or a vote weight you can look at.</p>
+      <h3>The experts</h3>
+      <ul>
+        <li><b>n-gram experts (kn0 … kn8)</b>: interpolated Kneser–Ney, the classic smoothing method that also gives rare contexts a fair chance.</li>
+        <li><b>match experts</b>: find the last place the recent text appeared before, at any distance, and predict that it continues the same way. This is what gives Charlie7 an unbounded memory.</li>
+        <li><b>chain experts</b>: hierarchical Pitman–Yor models over abstract contexts: the current word, the word before it, the start of the line, lower-cased text.</li>
+        <li><b>skip expert</b>: the original 2024 Charlie7 idea, letters at distances 1–8 voting for what follows.</li>
+      </ul>
+      <h3>The vote</h3>
+      <p>The experts are combined with online Bayesian mixing (Soft-Bayes), with separate weight sets for different situations: after a long match, at the start of a word, after a space. Weights move toward whichever expert predicted well, with a small “fixed share” so no expert is ever written off. Training is one pass over the text; it is the same computation used to compress.</p>
+      <h3>Why this matters</h3>
+      <p>On the standard character-level Shakespeare benchmark Charlie7 reaches the same validation loss as nanoGPT's small transformer, and it can recall a passage from a million characters back, which a fixed context window cannot. See the <a href="https://github.com/theomgdev/Charlie7/blob/main/THEORY.md">theory</a> and the <a href="https://github.com/theomgdev/Charlie7/blob/main/BENCHMARKS.md">benchmarks</a>, including where transformers still win.</p>
+    </div>
+    <div data-lang="tr" hidden>
+      <h2>Charlie7 sinir ağı olmadan nasıl yazıyor</h2>
+      <p>Charlie7 metni karakter karakter okur ve <em>sayar</em>: “ROMEO”dan sonra ne geldi, “ to be”den sonra ne geldi, bu kısım daha önce hangi pasaja benziyordu. Yazarken bu sayımları olasılığa çevirir ve bir sonraki karakteri seçer. Gradyanla eğitilmiş ağırlık yok, gizli katman yok. Modeldeki her sayı bakabileceğin bir sayım, bir olasılık ya da bir oy ağırlığı.</p>
+      <h3>Uzmanlar</h3>
+      <ul>
+        <li><b>n-gram uzmanları (kn0 … kn8)</b>: araya geçişli Kneser–Ney; nadir bağlamlara da hakkını veren klasik yumuşatma yöntemi.</li>
+        <li><b>eşleşme uzmanları</b>: son okunan metnin daha önce geçtiği yeri, mesafe sınırı olmadan bulur ve aynı şekilde devam edeceğini tahmin eder. Charlie7'ye sınırsız hafızayı bu verir.</li>
+        <li><b>zincir uzmanları</b>: soyut bağlamlar üzerinde hiyerarşik Pitman–Yor modelleri: o anki kelime, önceki kelime, satır başı, küçük harfe çevrilmiş metin.</li>
+        <li><b>atlama uzmanı</b>: 2024'teki ilk Charlie7 fikri; 1–8 karakter gerideki harfler sonrası için oy verir.</li>
+      </ul>
+      <h3>Oylama</h3>
+      <p>Uzmanlar çevrimiçi Bayesçi karıştırma (Soft-Bayes) ile birleşir; farklı durumlar için ayrı ağırlık setleri vardır: uzun bir eşleşmeden sonra, kelime başında, boşluktan sonra. Ağırlıklar iyi tahmin edene doğru kayar; küçük bir “sabit pay” sayesinde hiçbir uzman tamamen silinmez. Eğitim metin üzerinden tek geçiştir; sıkıştırmadaki hesapla aynıdır.</p>
+      <h3>Neden önemli</h3>
+      <p>Standart karakter düzeyi Shakespeare testinde Charlie7, nanoGPT'nin küçük transformer'ı ile aynı doğrulama kaybına ulaşıyor ve bir milyon karakter önceki bir pasajı hatırlayabiliyor; sabit bağlam penceresi bunu yapamaz. <a href="https://github.com/theomgdev/Charlie7/blob/main/THEORY.md">Teori</a> ve <a href="https://github.com/theomgdev/Charlie7/blob/main/BENCHMARKS.md">benchmark</a> sayfalarında transformer'ların hâlâ önde olduğu yerler de yazıyor.</p>
+    </div>
+  </section>
+</main>
+
+<aside id="tip" class="tip" role="dialog" aria-live="polite" hidden></aside>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<footer class="foot">
+  <span>MIT License · <a href="https://github.com/theomgdev/Charlie7">theomgdev/Charlie7</a></span>
+  <span data-i18n="foot">No neural networks were trained in the making of this page.</span>
+</footer>
+<noscript><p class="noscript">Charlie7 runs in your browser and needs JavaScript.</p></noscript>
+<script type="module" src="web/app.js"></script>
+</body>
+</html>

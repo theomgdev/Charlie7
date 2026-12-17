@@ -1,0 +1,6 @@
+node_modules/
+scratch/
+*.c7m
+*.c7z
+.DS_Store
+bench/results/tmp/

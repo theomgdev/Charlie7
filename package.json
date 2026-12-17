@@ -1,0 +1,26 @@
+{
+  "name": "charlie7",
+  "version": "2.0.0",
+  "description": "Text generation and compression with statistics and algorithms only: no neural networks, no transformers. Kneser-Ney, Pitman-Yor, long-range match models and online Bayesian mixing.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./compress": "./src/compress.js"
+  },
+  "bin": {
+    "charlie7": "./bin/charlie7.js"
+  },
+  "files": ["index.js", "src/", "bin/", "README.md", "README_TR.md", "THEORY.md", "BENCHMARKS.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "bench": "node bench/run.js",
+    "bench:quick": "node bench/run.js --quick",
+    "serve": "node scripts/serve.js"
+  },
+  "engines": { "node": ">=18" },
+  "keywords": ["language-model", "text-generation", "kneser-ney", "pitman-yor", "context-mixing", "compression", "n-gram", "markov", "statistics", "no-neural-network"],
+  "repository": { "type": "git", "url": "git+https://github.com/theomgdev/Charlie7.git" },
+  "homepage": "https://theomgdev.github.io/Charlie7/",
+  "license": "MIT"
+}
