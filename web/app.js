@@ -149,7 +149,7 @@ pro.onchange = () => { localStorage.setItem('c7.pro', pro.checked ? '1' : '0'); 
 applyPro();
 
 /* ---------------- worker ---------------- */
-const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+const worker = new Worker(new URL('./worker.js' + new URL(import.meta.url).search, import.meta.url), { type: 'module' });
 const waiters = {};
 const once = (type) => new Promise((res) => (waiters[type] = res));
 let trainedCorpus = null;
@@ -468,7 +468,7 @@ $('#load').onchange = async (e) => {
 /* ---------------- compression ---------------- */
 let zworker = null;
 function zjob(msg, label) {
-  if (!zworker) zworker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  if (!zworker) zworker = new Worker(new URL('./worker.js' + new URL(import.meta.url).search, import.meta.url), { type: 'module' });
   return new Promise((res) => {
     zworker.onmessage = (e) => {
       const m = e.data;

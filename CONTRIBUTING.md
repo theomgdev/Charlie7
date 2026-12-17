@@ -41,3 +41,5 @@ This project follows the [Contributor Code of Conduct](CODE_OF_CONDUCT.md).
 ## License
 
 By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).
+
+When you change anything under `web/`, bump the `?v=` number on the two lines in `index.html` that load `web/style.css` and `web/app.js`, so visitors don't get a cached copy.
