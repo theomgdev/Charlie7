@@ -41,7 +41,7 @@ for (const el of $$('[data-i18n]')) T.en[el.dataset.i18n] = el.textContent;
 for (const el of $$('[data-i18n-ph]')) T.en[el.dataset.i18nPh] = el.placeholder;
 Object.assign(T.en, {
   reading: 'Downloading the text…', learning: 'Reading', learned: 'Learned', chars: 'characters',
-  bitsWhile: 'bits per character while learning', memory: 'memory', ready: 'Ready. Press Write.',
+  bitsWhile: 'bits per character while learning', memory: 'memory', ready: 'Ready. Press Write.', sec: 's',
   needText: 'Paste or drop some text first (at least a few hundred characters).',
   copied: 'Copied to the clipboard.', prob: 'Probability when chosen', copyLen: 'Continues a passage it read',
   chars2: 'characters', novel: 'Not copied: the experts put it together.', explainHere: 'Explain this point',
@@ -63,7 +63,7 @@ Object.assign(T.en, {
 });
 Object.assign(T.tr, {
   reading: 'Metin indiriliyor…', learning: 'Okunuyor', learned: 'Öğrendi', chars: 'karakter',
-  bitsWhile: 'öğrenirken karakter başına bit', memory: 'bellek', ready: 'Hazır. Yaz\'a bas.',
+  bitsWhile: 'öğrenirken karakter başına bit', memory: 'bellek', ready: 'Hazır. Yaz\'a bas.', sec: 'sn',
   needText: 'Önce biraz metin yapıştır ya da bırak (en az birkaç yüz karakter).',
   copied: 'Panoya kopyalandı.', prob: 'Seçildiğindeki olasılığı', copyLen: 'Okuduğu bir pasajı sürdürüyor',
   chars2: 'karakter', novel: 'Kopya değil: uzmanlar birlikte kurdu.', explainHere: 'Bu noktayı açıkla',
@@ -85,14 +85,19 @@ Object.assign(T.tr, {
 });
 let lang = localStorage.getItem('c7.lang') || ((navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const t = (k) => (T[lang][k] ?? T.en[k] ?? k);
+const loc = () => (lang === 'tr' ? 'tr-TR' : 'en-US');
 function applyLang() {
   document.documentElement.lang = lang;
   for (const el of $$('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of $$('[data-i18n-ph]')) el.placeholder = t(el.dataset.i18nPh);
   for (const el of $$('[data-lang]')) el.hidden = el.dataset.lang !== lang;
   $('#lang').textContent = lang === 'tr' ? 'EN' : 'TR';
+  if (trainMsgFn) $('#trainMsg').textContent = trainMsgFn();
+  if (liveFn) $('#liveOut').textContent = liveFn();
   if (proofData) renderProof(proofData);
 }
+let trainMsgFn = null, liveFn = null;
+function setTrainMsg(fn) { trainMsgFn = fn; $('#trainMsg').textContent = fn ? fn() : ''; }
 $('#lang').onclick = () => { lang = lang === 'tr' ? 'en' : 'tr'; localStorage.setItem('c7.lang', lang); applyLang(); };
 
 /* ---------------- small helpers ---------------- */
@@ -273,9 +278,9 @@ async function doTrain() {
   const kind = $('input[name=corpus]:checked').value;
   busy(true);
   $('#bar').style.width = '0%';
-  $('#trainMsg').textContent = t('reading');
+  setTrainMsg(() => t('reading'));
   let data;
-  try { data = await getText(kind); } catch (err) { toast(err.message, true); busy(false); $('#trainMsg').textContent = ''; return false; }
+  try { data = await getText(kind); } catch (err) { toast(err.message, true); busy(false); setTrainMsg(null); return false; }
   let text = data.text;
   const limit = parseInt($('#limit').value, 10);
   if (limit > 0) text = text.slice(0, limit);
@@ -290,7 +295,7 @@ async function doTrain() {
   heldOut = data.held || null;
   const s = m.stats;
   $('#bar').style.width = '100%';
-  $('#trainMsg').textContent = `${t('learned')} ${s.trainedSymbols.toLocaleString()} ${t('chars')} in ${m.result.seconds.toFixed(1)} s · ${s.trainBitsPerSymbol.toFixed(3)} ${t('bitsWhile')} · ${t('memory')} ${fmtBytes(s.memoryBytes)}. ${t('ready')}`;
+  setTrainMsg(() => `${t('learned')}: ${s.trainedSymbols.toLocaleString(loc())} ${t('chars')}, ${m.result.seconds.toFixed(1)} ${t('sec')} · ${s.trainBitsPerSymbol.toFixed(3)} ${t('bitsWhile')} · ${t('memory')} ${fmtBytes(s.memoryBytes)}. ${t('ready')}`);
   busy(false);
   if (lowMem && opts.preset === 'small' && !pro.checked) toast(t('smallChosen'));
   return true;
@@ -448,7 +453,7 @@ $('#load').onchange = async (e) => {
   const m = await once('trained');
   if (m.error) return;
   trainedCorpus = 'file';
-  $('#trainMsg').textContent = `${t('loaded')} ${m.stats.trainedSymbols.toLocaleString()} ${t('chars')} · ${t('memory')} ${fmtBytes(m.stats.memoryBytes)}`;
+  setTrainMsg(() => `${t('loaded')} ${m.stats.trainedSymbols.toLocaleString(loc())} ${t('chars')} · ${t('memory')} ${fmtBytes(m.stats.memoryBytes)}`);
   busy(false);
 };
 
@@ -544,29 +549,36 @@ function barTable(caption, rows, unit, best) {
   return `<table class="results"><caption>${esc(caption)}</caption><thead><tr><th>${t('model')}</th><th class="num">${unit}</th><th class="barcell"></th></tr></thead><tbody>` +
     rows.map((r) => `<tr class="${r.cls || ''}"><td>${esc(r.k)}</td><td class="num">${r.v.toFixed(r.d ?? 4)}</td><td class="barcell"><i style="width:${(r.v / max * 100).toFixed(1)}%"></i></td></tr>`).join('') + '</tbody></table>';
 }
+const TR_LABELS = [
+  [/, static$/, ', statik'], [/, adaptive$/, ', uyarlanır'], [/\(published, not run here\)/, '(yayımlanmış, burada koşulmadı)'],
+  [/^Markov chain, order (\d+)/, 'Markov zinciri, derece $1'], [/^Kneser–Ney order (\d+)/, 'Kneser–Ney derece $1'],
+  [/idea \(2024\): distance vote, (\d+) chars/, 'fikri (2024): mesafe oylaması, $1 karakter'], [/^Uniform/, 'Tekdüze'],
+  [/^temperature/, 'sıcaklık'], [/\(English plays\)/, '(İngilizce oyunlar)'], [/\(Turkish wiki markup\)/, '(Türkçe viki biçimi)'],
+];
+const L = (s) => (lang === 'tr' ? TR_LABELS.reduce((a, [re, to]) => a.replace(re, to), s) : s);
 function renderProof(d) {
   let h = '';
   if (d.languageModelling) {
     const rows = d.languageModelling.filter((r) => r.kind !== 'reference').map((r) => ({
-      k: r.name, v: r.bitsPerChar, cls: r.kind === 'cited' ? 'cited' : r.name.startsWith('Charlie7 2.0 (default)') ? 'me' : '',
+      k: L(r.name), v: r.bitsPerChar, cls: r.kind === 'cited' ? 'cited' : r.name.startsWith('Charlie7 2.0 (default)') ? 'me' : '',
     }));
     h += barTable(t('lmH'), rows, t('bpc'));
     h += `<p class="proofnote">${esc(t('lmNote'))}</p>`;
   }
   if (d.longRange) {
     h += `<table class="results"><caption>${esc(t('lrH'))}</caption><thead><tr><th>${t('distance')}</th><th class="num">Charlie7 (${t('first')} → ${t('second')})</th><th class="num">Kneser–Ney 8</th></tr></thead><tbody>` +
-      d.longRange.rows.map((r) => `<tr><td class="num">${r.distance.toLocaleString()}</td><td class="num">${r.charlie7.firstBitsPerChar} → <b>${r.charlie7.secondBitsPerChar}</b></td><td class="num">${r.kneserNey8.firstBitsPerChar} → ${r.kneserNey8.secondBitsPerChar}</td></tr>`).join('') + '</tbody></table>';
+      d.longRange.rows.map((r) => `<tr><td class="num">${r.distance.toLocaleString(loc())}</td><td class="num">${r.charlie7.firstBitsPerChar} → <b>${r.charlie7.secondBitsPerChar}</b></td><td class="num">${r.kneserNey8.firstBitsPerChar} → ${r.kneserNey8.secondBitsPerChar}</td></tr>`).join('') + '</tbody></table>';
     h += `<p class="proofnote">${esc(t('lrNote'))}</p>`;
   }
   for (const c of d.compression || []) {
     const rows = Object.entries(c.bitsPerByte).sort((a, b) => a[1] - b[1]).map(([k, v]) => ({ k, v, d: 3, cls: k.startsWith('Charlie7') ? 'me' : '' }));
-    h += barTable(`${t('zH')}: ${c.file} (${fmtBytes(c.bytes)})`, rows, t('bpb'));
+    h += barTable(`${t('zH')}: ${L(c.file)} (${fmtBytes(c.bytes)})`, rows, t('bpb'));
   }
   if (d.generation) {
     const g = d.generation;
     h += `<table class="results"><caption>${esc(t('genH'))}</caption><thead><tr><th></th><th class="num">20</th><th class="num">40</th></tr></thead><tbody>` +
-      g.runs.map((r) => `<tr><td>${esc(r.settings)}</td><td class="num">${r.copiedWindowsPercent['20']}%</td><td class="num">${r.copiedWindowsPercent['40']}%</td></tr>`).join('') +
-      `<tr class="cited"><td>held-out Shakespeare</td><td class="num">${g.heldOutShakespeareCopiedWindowsPercent['20']}%</td><td class="num">${g.heldOutShakespeareCopiedWindowsPercent['40']}%</td></tr></tbody></table>`;
+      g.runs.map((r) => `<tr><td>${esc(L(r.settings))}</td><td class="num">${r.copiedWindowsPercent['20']}%</td><td class="num">${r.copiedWindowsPercent['40']}%</td></tr>`).join('') +
+      `<tr class="cited"><td>${lang === 'tr' ? 'ayrılmış Shakespeare' : 'held-out Shakespeare'}</td><td class="num">${g.heldOutShakespeareCopiedWindowsPercent['20']}%</td><td class="num">${g.heldOutShakespeareCopiedWindowsPercent['40']}%</td></tr></tbody></table>`;
     h += `<p class="proofnote">${esc(t('genNote'))}</p>`;
   }
   h += `<p class="proofnote">${esc(d.machine.cpu)} · Node ${esc(d.machine.node)} · ${esc(d.date.slice(0, 10))} · <a href="https://github.com/theomgdev/Charlie7/blob/main/BENCHMARKS.md">BENCHMARKS.md</a></p>`;
@@ -574,12 +586,12 @@ function renderProof(d) {
 }
 $('#liveEval').onclick = async () => {
   if (trainedCorpus !== 'shakespeare' || !heldOut) { $('#liveOut').textContent = t('liveNeedShak'); return; }
-  $('#liveOut').textContent = t('liveRun');
+  liveFn = null; $('#liveOut').textContent = t('liveRun');
   busy(true);
   worker.postMessage({ type: 'evaluate', text: heldOut, adaptive: false });
   const m = await once('evaluated');
   busy(false);
-  if (!m.error) $('#liveOut').textContent = T[lang].liveResult ? T[lang].liveResult(m.result, trainedPreset) : T.en.liveResult(m.result, trainedPreset);
+  if (!m.error) { const res = m.result, pr = trainedPreset; liveFn = () => t('liveResult')(res, pr); $('#liveOut').textContent = liveFn(); }
 };
 
 /* ---------------- start ---------------- */

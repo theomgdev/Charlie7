@@ -84,7 +84,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 @media (max-width: 900px) {
   .top { grid-template-columns: 1fr auto; position: static; }
-  .tabs { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; }
+  .tabs { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
   .tabs button { white-space: nowrap; }
 }
 @media (max-width: 520px) { .brand .tag { display: none; } .gh { display: none; } }
