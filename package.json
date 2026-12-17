@@ -16,7 +16,7 @@
     "test": "node --test test/*.test.js",
     "bench": "node bench/run.js",
     "bench:quick": "node bench/run.js --quick",
-    "serve": "node bench/serve.js"
+    "serve": "node scripts/serve.js"
   },
   "engines": { "node": ">=18" },
   "keywords": ["language-model", "text-generation", "kneser-ney", "pitman-yor", "context-mixing", "compression", "n-gram", "markov", "statistics", "no-neural-network"],
