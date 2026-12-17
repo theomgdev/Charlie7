@@ -1,4 +1,7 @@
+// Charlie7 v0 (2024): the original distance-vote experiment, kept for history.
+// Run: node legacy/v0.cjs
 const fs = require('fs');
+const path = require('path');
 const readline = require('readline');
 
 /**
@@ -247,13 +250,13 @@ async function test() {
         debug: true
     });
 
-    await generator.loadAndTrain('DATA/ottoman_wikipedia.txt');
+    await generator.loadAndTrain(path.join(__dirname, '..', 'DATA', 'ottoman_wikipedia.txt'));
 
     console.log(generator.next('Türkler'));
     generator.complete('Türkler ', 1000);
     generator.generate(1000);
 }
 
-test();
+if (require.main === module) test();
 
 module.exports = { Charlie7, TextGenerator };
