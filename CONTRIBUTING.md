@@ -1,62 +1,43 @@
-# Contributing to Unique Charlie7 Text Generation Model
+# Contributing to Charlie7
 
-First off, thank you for considering contributing to the Unique Charlie7 Text Generation Model! It's people like you that make this project such a great tool.
+Thank you for wanting to help. Charlie7 exists to show how far language modelling can go with statistics and algorithms alone, so the most valuable contributions are ideas that make the model better, faster or easier to understand, backed by numbers.
 
-## How Can I Contribute?
+Türkçe: issue ve PR'ları Türkçe de açabilirsin.
 
-### Reporting Bugs
+## The one rule
 
-- **Ensure the bug was not already reported** by searching on GitHub under [Issues](https://github.com/theomgdev/Charlie7/issues).
-- If you're unable to find an open issue addressing the problem, [open a new one](https://github.com/theomgdev/Charlie7/issues/new). Be sure to include a **title and clear description**, as much relevant information as possible, and a **code sample** or an **executable test case** demonstrating the expected behavior that is not occurring.
+**No neural networks.** No embeddings learned by gradient descent, no backpropagation, no transformers, no imported pretrained models. Everything else from statistics, information theory, compression and algorithms is welcome: new context types, better smoothing, better mixing, data structures, tokenization, sampling.
 
-### Suggesting Enhancements
+## Before you open a pull request
 
-- Open a new issue with the details of the enhancement you'd like to see. Include why you think it would be beneficial and any ideas you have for implementation.
+1. `npm test` passes (Node 18 or newer, no dependencies to install).
+2. If you changed the model, run the benchmarks and put the before/after numbers in the pull request:
+   ```bash
+   node bench/run.js --only lm      # language modelling, about 1 minute
+   node bench/run.js                # everything, about 6 minutes
+   ```
+3. Tune only on the development split (train on the first 81% of Tiny Shakespeare, score 81–90%). Never pick settings by looking at the validation score: it is what everyone compares against.
+4. Keep the probability path to `+ − × ÷` and integer operations. Compressed files must decode identically on every JavaScript engine; `Math.exp`, `Math.log` or `Math.pow` in that path would break this.
+5. Report static and adaptive results separately.
 
-### Pull Requests
+## Reporting bugs and ideas
 
-1. **Fork** the repo and **create your branch** from `main`.
-2. **Make your changes** in your forked repository.
-3. **Ensure the tests pass**. If you're adding new functionality, include tests.
-4. **Submit a pull request** with a clear description of the changes and why they are necessary.
+Open an [issue](https://github.com/theomgdev/Charlie7/issues) with what you did, what you expected and what happened. For model ideas, a short explanation of why it should help is enough to start a discussion; a dev-split number is even better.
 
-### Code of Conduct
+## Code style
 
-Please note that this project is released with a [Contributor Code of Conduct](CODE_OF_CONDUCT.md). By participating in this project you agree to abide by its terms.
+* Plain modern JavaScript (ES modules), no build step, no dependencies. The same files run in Node and in the browser.
+* Typed arrays for anything that grows with the text.
+* Comments explain *why*; the math lives in [THEORY.md](THEORY.md).
 
-## Setting Up Your Development Environment
+## Project layout
 
-1. **Fork** the repository on GitHub.
-2. **Clone** your forked repository to your local machine.
-3. **Install dependencies** by running `npm install`.
-4. **Make your changes** and ensure that your code adheres to the existing style.
-5. **Run tests** to make sure your changes do not break existing functionality.
+See the table in the [README](README.md#repository).
 
-## Style Guidelines
+## Code of conduct
 
-- Follow the existing coding style in the project.
-- Use meaningful variable and function names.
-- Comment your code where necessary to explain complex logic.
-
-## Testing
-
-- Ensure that all existing tests pass before submitting a pull request.
-- If you're adding new functionality, include tests to cover the new features.
-
-## Commit Messages
-
-- Write clear and concise commit messages.
-- Use the present tense ("Add feature" not "Added feature").
-- Use the imperative mood ("Move cursor to..." not "Moves cursor to...").
+This project follows the [Contributor Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under its MIT License.
-
-## Questions?
-
-If you have any questions, feel free to open an issue or reach out to the maintainers directly.
-
----
-
-Thank you for your interest in contributing to the Unique Charlie7 Text Generation Model! We look forward to your contributions.
+By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).

@@ -1,0 +1,237 @@
+{
+  "version": "2.0.0",
+  "date": "2026-12-17T13:48:17.501Z",
+  "quick": false,
+  "machine": {
+    "node": "v22.23.5",
+    "cpu": "Intel(R) Xeon(R) Processor",
+    "cores": 4,
+    "platform": "linux x64"
+  },
+  "dataset": {
+    "name": "Tiny Shakespeare",
+    "trainChars": 1003854,
+    "valChars": 111540
+  },
+  "defaultModel": {
+    "experts": [
+      "kn0",
+      "kn1",
+      "kn2",
+      "kn3",
+      "kn4",
+      "kn5",
+      "kn6",
+      "kn7",
+      "kn8",
+      "match5",
+      "match10",
+      "match16",
+      "match32",
+      "chain:word",
+      "chain:sparse",
+      "chain:line",
+      "chain:fold",
+      "skip"
+    ],
+    "trainBitsPerChar": 2.0316,
+    "memoryMB": 265,
+    "saveMB": 202
+  },
+  "languageModelling": [
+    {
+      "name": "Uniform guess (65 symbols)",
+      "kind": "reference",
+      "bitsPerChar": 6.0444,
+      "natsPerChar": 4.1897
+    },
+    {
+      "name": "Markov chain, order 3, add-0.1",
+      "kind": "baseline",
+      "bitsPerChar": 2.5752,
+      "natsPerChar": 1.785,
+      "seconds": 0.1
+    },
+    {
+      "name": "Charlie7 v0 idea (2024): distance vote, 100 chars",
+      "kind": "baseline",
+      "bitsPerChar": 4.7376,
+      "natsPerChar": 3.2839,
+      "seconds": 0.6
+    },
+    {
+      "name": "Kneser–Ney order 8 (Charlie7 preset \"kn\"), static",
+      "kind": "charlie7",
+      "bitsPerChar": 2.161,
+      "natsPerChar": 1.4979,
+      "seconds": 3.1,
+      "memoryMB": 91,
+      "trainSymbolsPerSec": 330220,
+      "evalSymbolsPerSec": 299091
+    },
+    {
+      "name": "Kneser–Ney order 8 (Charlie7 preset \"kn\"), adaptive",
+      "kind": "charlie7-adaptive",
+      "bitsPerChar": 2.0102,
+      "natsPerChar": 1.3933
+    },
+    {
+      "name": "Charlie7 2.0, preset \"small\", static",
+      "kind": "charlie7",
+      "bitsPerChar": 2.1416,
+      "natsPerChar": 1.4844,
+      "seconds": 4.3,
+      "memoryMB": 86,
+      "trainSymbolsPerSec": 236689,
+      "evalSymbolsPerSec": 286213
+    },
+    {
+      "name": "Charlie7 2.0, preset \"small\", adaptive",
+      "kind": "charlie7-adaptive",
+      "bitsPerChar": 1.9842,
+      "natsPerChar": 1.3753
+    },
+    {
+      "name": "Charlie7 2.0 (default), static",
+      "kind": "charlie7",
+      "bitsPerChar": 2.1185,
+      "natsPerChar": 1.4684,
+      "seconds": 13.3,
+      "memoryMB": 208,
+      "trainSymbolsPerSec": 75926,
+      "evalSymbolsPerSec": 101579
+    },
+    {
+      "name": "Charlie7 2.0 (default), adaptive",
+      "kind": "charlie7-adaptive",
+      "bitsPerChar": 1.9576,
+      "natsPerChar": 1.3569
+    },
+    {
+      "name": "nanoGPT \"baby GPT\" transformer (published, not run here)",
+      "kind": "cited",
+      "natsPerChar": 1.4697,
+      "bitsPerChar": 2.1203,
+      "source": "https://github.com/karpathy/nanoGPT (README, shakespeare_char)"
+    }
+  ],
+  "longRange": {
+    "needleChars": 300,
+    "rows": [
+      {
+        "distance": 256,
+        "charlie7": {
+          "firstBitsPerChar": 1.682,
+          "secondBitsPerChar": 0.244
+        },
+        "kneserNey8": {
+          "firstBitsPerChar": 1.737,
+          "secondBitsPerChar": 1.328
+        },
+        "transformerCtx256": "out of reach (context window is 256 characters)"
+      },
+      {
+        "distance": 4096,
+        "charlie7": {
+          "firstBitsPerChar": 1.682,
+          "secondBitsPerChar": 0.251
+        },
+        "kneserNey8": {
+          "firstBitsPerChar": 1.737,
+          "secondBitsPerChar": 1.327
+        },
+        "transformerCtx256": "out of reach (context window is 256 characters)"
+      },
+      {
+        "distance": 65536,
+        "charlie7": {
+          "firstBitsPerChar": 1.682,
+          "secondBitsPerChar": 0.217
+        },
+        "kneserNey8": {
+          "firstBitsPerChar": 1.737,
+          "secondBitsPerChar": 1.285
+        },
+        "transformerCtx256": "out of reach (context window is 256 characters)"
+      },
+      {
+        "distance": 1000000,
+        "charlie7": {
+          "firstBitsPerChar": 1.682,
+          "secondBitsPerChar": 0.161
+        },
+        "kneserNey8": {
+          "firstBitsPerChar": 1.737,
+          "secondBitsPerChar": 1.321
+        },
+        "transformerCtx256": "out of reach (context window is 256 characters)"
+      }
+    ]
+  },
+  "compression": [
+    {
+      "file": "Tiny Shakespeare (English plays)",
+      "bytes": 1115394,
+      "roundTripVerified": true,
+      "charlie7Seconds": {
+        "compress": 36.7,
+        "decompress": 37
+      },
+      "bitsPerByte": {
+        "gzip -9": 3.112,
+        "bzip2 -9": 2.356,
+        "xz -9e": 2.6136,
+        "zstd -19": 2.6417,
+        "brotli -q 11": 2.5928,
+        "PPMd (order 6, 256 MB)": 2.0868,
+        "Charlie7 2.0": 2.0294
+      }
+    },
+    {
+      "file": "ottoman_wikipedia.txt (Turkish wiki markup)",
+      "bytes": 2577669,
+      "roundTripVerified": true,
+      "charlie7Seconds": {
+        "compress": 94.9,
+        "decompress": 88
+      },
+      "bitsPerByte": {
+        "gzip -9": 2.5664,
+        "bzip2 -9": 2.0245,
+        "xz -9e": 1.9617,
+        "zstd -19": 2.0238,
+        "brotli -q 11": 1.9414,
+        "PPMd (order 6, 256 MB)": 1.6781,
+        "Charlie7 2.0": 1.5604
+      }
+    }
+  ],
+  "generation": {
+    "length": 3000,
+    "runs": [
+      {
+        "settings": "temperature 0.8",
+        "tokensPerSecond": 18656,
+        "copiedWindowsPercent": {
+          "20": 1.4,
+          "40": 0
+        },
+        "sample": "raciden, where\nshould live in a happy man\nso that it fair justice;\nFor then I'll have a broken of the hallour in your brother's life,--\n\nDUKE OF YORK:\nAh, what should and spurn at our partly know'st well know you in free considerived:\nLet me embrace of carver.\n\nTYBALT:\nNay, and practise rheum, which seem crown'd for words unknown meNA:\nI am the trade, where is the this action of confess royal present bear come! Juliet's heirs,\nDid you love down.\nI had rather be their heads or their charge me.\n\nMENENIUS:\nDo their sovereign, bring him up his letters of this cover and a coward, it as a father\nTha"
+      },
+      {
+        "settings": "temperature 0.8, maxCopy 24",
+        "tokensPerSecond": 28017,
+        "copiedWindowsPercent": {
+          "20": 0.8,
+          "40": 0
+        },
+        "sample": "raciden, where\nshould live in a happy man\nso that it fair justice;\nFor then I'll have a broken of the hallour in your brother's life,--\n\nDUKE OF YORK:\nAh, what should and spurn at our partly know'st well know you in free considerived:\nLet me embrace of carver.\n\nTYBALT:\nNay, and practise rheum, which seem crown'd for words unknown meNA:\nI am the trade, where is the this action of confess royal present bear come! Juliet's heirs,\nDid you love down.\nI had rather be their heads or their charge me.\n\nMENENIUS:\nDo their sovereign, bring him up his letters of this cover and a coward, it as a father\nTha"
+      }
+    ],
+    "heldOutShakespeareCopiedWindowsPercent": {
+      "20": 0.2,
+      "40": 0
+    }
+  },
+  "totalSeconds": 341
+}
