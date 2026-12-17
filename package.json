@@ -1,6 +1,6 @@
 {
   "name": "charlie7",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Text generation and compression with statistics and algorithms only: no neural networks, no transformers. Kneser-Ney, Pitman-Yor, long-range match models and online Bayesian mixing.",
   "type": "module",
   "main": "./index.js",

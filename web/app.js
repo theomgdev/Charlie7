@@ -87,14 +87,14 @@ Object.assign(T.tr, {
   zH: 'Sıkıştırma', genH: 'Üretilen metnin özgünlüğü', genNote: 'üretilen metindeki 20 ve 40 karakterlik pencerelerden eğitim metninde birebir bulunanların oranı.',
   model: 'Model', bpc: 'bit/karakter', distance: 'Mesafe', first: 'ilk geçiş', second: 'ikinci geçiş',
   liveRun: 'Görülmemiş 111.540 karakter puanlanıyor…', liveNeedShak: 'Önce Shakespeare\'i öğret.',
-  liveResult: (r, p) => `Görülmemiş ${r.symbols.toLocaleString('tr-TR')} karakterde karakter başına ${r.bitsPerChar.toFixed(4)} bit (${(r.bitsPerChar * Math.LN2).toFixed(4)} nat), "${p}" ayarı, ${r.seconds.toFixed(1)} sn.`,
+  liveResult: (r, p) => `Görülmemiş ${r.symbols.toLocaleString('tr-TR')} karakterde karakter başına ${dec(r.bitsPerChar, 4)} bit (${dec(r.bitsPerChar * Math.LN2, 4)} nat), "${p}" ayarı, ${dec(r.seconds, 1)} sn.`,
   smallChosen: 'Bu cihazın belleği sınırlı, o yüzden "küçük" ayar seçildi. Pro modda değiştirebilirsin.',
   liveFrozen: 'Dondurulmuş (eğitilmiş bir transformer gibi)', liveAdaptive: 'Okurken öğrenerek', liveNano: 'nanoGPT "baby GPT" (yayımlanmış)',
-  liveDone: (n, p, sec) => `Görülmemiş ${n.toLocaleString('tr-TR')} karakter, "${p}" ayarı, ${sec.toFixed(1)} sn.`,
+  liveDone: (n, p, sec) => `Görülmemiş ${n.toLocaleString('tr-TR')} karakter, "${p}" ayarı, ${dec(sec, 1)} sn.`,
   liveAgain: 'Ayrılan metni artık okudu, yeni bir puan adil olmaz. Tekrar denemek için "Öğret"e bas.',
   liveYours: (n) => `Senin metninden de ${n.toLocaleString('tr-TR')} karakter öğrendi; bu, puanı biraz oynatabilir.`,
   yoursLearned: (n) => `+ senin metninden ${n.toLocaleString('tr-TR')} karakter`,
-  learnedNow: (n, b) => `Senin metninden ${n.toLocaleString('tr-TR')} karakter öğrendi (karakter başına ${b.toFixed(2)} bit: ne kadar düşükse o kadar tanıdıktı).`,
+  learnedNow: (n, b) => `Senin metninden ${n.toLocaleString('tr-TR')} karakter öğrendi (karakter başına ${dec(b, 2)} bit: ne kadar düşükse o kadar tanıdıktı).`,
   forgetFile: 'Bu model bir dosyadan geldi. Metnini unutması için dosyayı yeniden yükle.',
   stopped: 'Durduruldu.', bigSave: 'Model dosyaları büyüktür (çoğu zaman 100+ MB).', loaded: 'Model yüklendi.',
   tokS: 'karakter/saniye',
@@ -102,6 +102,8 @@ Object.assign(T.tr, {
 let lang = localStorage.getItem('c7.lang') || ((navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const t = (k) => (T[lang][k] ?? T.en[k] ?? k);
 const loc = () => (lang === 'tr' ? 'tr-TR' : 'en-US');
+/** A number with d decimals in the page language (Turkish uses a decimal comma). */
+const dec = (x, d) => Number(x).toLocaleString(loc(), { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false });
 function applyLang() {
   document.documentElement.lang = lang;
   for (const el of $$('[data-i18n]')) el.textContent = t(el.dataset.i18n);
@@ -130,8 +132,11 @@ function toast(msg, err = false) {
   clearTimeout(toast.t);
   toast.t = setTimeout(() => (el.hidden = true), err ? 6000 : 2800);
 }
-const fmtBytes = (n) => (n >= 1e6 ? (n / 1e6).toFixed(2) + ' MB' : n >= 1e3 ? (n / 1e3).toFixed(1) + ' KB' : n + ' B');
-const pct = (p) => (p >= 0.995 ? '100%' : p >= 0.1 ? (p * 100).toFixed(1) + '%' : (p * 100).toFixed(2) + '%');
+const fmtBytes = (n) => (n >= 1e6 ? dec(n / 1e6, 2) + ' MB' : n >= 1e3 ? dec(n / 1e3, 1) + ' KB' : n + ' B');
+const pctOf = (n, d) => (lang === 'tr' ? '%' + dec(n, d) : dec(n, d) + '%');
+/** A copied-window percentage from the benchmark file. */
+const cp = (v) => pctOf(Number(v), Number(v) % 1 ? 1 : 0);
+const pct = (p) => (p >= 0.995 ? pctOf(100, 0) : p >= 0.1 ? pctOf(p * 100, 1) : pctOf(p * 100, 2));
 const showChar = (c) => (c === '\n' ? '⏎' : c === ' ' ? '␣' : c === '\t' ? '⇥' : c);
 function download(bytes, name, type = 'application/octet-stream') {
   const url = URL.createObjectURL(new Blob([bytes], { type }));
@@ -303,7 +308,7 @@ let trainStart = 0;
 function onProgress(m) {
   $('#bar').style.width = (m.frac * 100).toFixed(1) + '%';
   const rate = m.symbols / Math.max(0.001, m.seconds);
-  $('#trainMsg').textContent = `${t('learning')} ${m.symbols.toLocaleString(loc())} ${t('chars')} · ${m.bitsPerSymbol.toFixed(3)} ${t('bitsWhile')} · ${Math.round(rate).toLocaleString(loc())}/s`;
+  $('#trainMsg').textContent = `${t('learning')} ${m.symbols.toLocaleString(loc())} ${t('chars')} · ${dec(m.bitsPerSymbol, 3)} ${t('bitsWhile')} · ${Math.round(rate).toLocaleString(loc())}/s`;
 }
 
 async function doTrain() {
@@ -329,7 +334,7 @@ async function doTrain() {
   $('#bar').style.width = '100%';
   yoursLearned = 0; lastLearnedPrompt = null; heldOutRead = false; $('#forget').hidden = true;
   liveFn = null; $('#liveOut').textContent = ''; $('#liveTable').innerHTML = '';
-  setTrainedMsg(() => `${t('learned')}: ${s.trainedSymbols.toLocaleString(loc())} ${t('chars')}, ${m.result.seconds.toFixed(1)} ${t('sec')} · ${s.trainBitsPerSymbol.toFixed(3)} ${t('bitsWhile')} · ${t('memory')} ${fmtBytes(s.memoryBytes)}. ${t('ready')}`);
+  setTrainedMsg(() => `${t('learned')}: ${s.trainedSymbols.toLocaleString(loc())} ${t('chars')}, ${dec(m.result.seconds, 1)} ${t('sec')} · ${dec(s.trainBitsPerSymbol, 3)} ${t('bitsWhile')} · ${t('memory')} ${fmtBytes(s.memoryBytes)}. ${t('ready')}`);
   busy(false);
   if (lowMem && opts.preset === 'small' && !pro.checked) toast(t('smallChosen'));
   return true;
@@ -533,7 +538,7 @@ async function gzipSize(bytes) {
 function zipRow(name, size, total, action) {
   const tr = document.createElement('tr');
   if (name.startsWith('Charlie7')) tr.className = 'me';
-  tr.innerHTML = `<td>${esc(name)}</td><td class="num">${fmtBytes(size)}</td><td class="num">${total ? (size * 8 / total).toFixed(3) : '–'}</td><td></td>`;
+  tr.innerHTML = `<td>${esc(name)}</td><td class="num">${fmtBytes(size)}</td><td class="num">${total ? dec(size * 8 / total, 3) : '–'}</td><td></td>`;
   if (action) tr.lastChild.append(action);
   return tr;
 }
@@ -560,7 +565,7 @@ async function compressBytes(bytes, name) {
   body.append(zipRow('Charlie7', packed.length, orig, btn));
   table.hidden = false;
   $('#zbar').style.width = '100%';
-  $('#zipMsg').textContent = `${same ? '✓ ' + t('verified') : '✗'} (${m.seconds.toFixed(1)} s)`;
+  $('#zipMsg').textContent = `${same ? '✓ ' + t('verified') : '✗'} (${dec(m.seconds, 1)} ${t('sec')})`;
   zipBusy = false;
 }
 $('#zipFile').onchange = async (e) => {
@@ -580,7 +585,7 @@ $('#unzipFile').onchange = async (e) => {
   e.target.value = '';
   if (!m) return;
   $('#zbar').style.width = '100%';
-  $('#zipMsg').textContent = `${t('restored')}: ${fmtBytes(m.bytes.length)} (${m.seconds.toFixed(1)} s)`;
+  $('#zipMsg').textContent = `${t('restored')}: ${fmtBytes(m.bytes.length)} (${dec(m.seconds, 1)} ${t('sec')})`;
   download(m.bytes, f.name.replace(/\.c7z$/, '') || 'restored.bin');
 };
 
@@ -600,7 +605,7 @@ async function loadProof() {
 function barTable(caption, rows, unit, best) {
   const max = Math.max(...rows.map((r) => r.v));
   return `<table class="results"><caption>${esc(caption)}</caption><thead><tr><th>${t('model')}</th><th class="num">${unit}</th><th class="barcell"></th></tr></thead><tbody>` +
-    rows.map((r) => `<tr class="${r.cls || ''}"><td>${esc(r.k)}</td><td class="num">${r.v.toFixed(r.d ?? 4)}</td><td class="barcell"><i style="width:${(r.v / max * 100).toFixed(1)}%"></i></td></tr>`).join('') + '</tbody></table>';
+    rows.map((r) => `<tr class="${r.cls || ''}"><td>${esc(r.k)}</td><td class="num">${dec(r.v, r.d ?? 4)}</td><td class="barcell"><i style="width:${(r.v / max * 100).toFixed(1)}%"></i></td></tr>`).join('') + '</tbody></table>';
 }
 const TR_LABELS = [
   [/, static$/, ', statik'], [/, adaptive$/, ', uyarlanır'], [/\(published, not run here\)/, '(yayımlanmış, burada koşulmadı)'],
@@ -620,7 +625,7 @@ function renderProof(d) {
   }
   if (d.longRange) {
     h += `<table class="results"><caption>${esc(t('lrH'))}</caption><thead><tr><th>${t('distance')}</th><th class="num">Charlie7 (${t('first')} → ${t('second')})</th><th class="num">Kneser–Ney 8</th></tr></thead><tbody>` +
-      d.longRange.rows.map((r) => `<tr><td class="num">${r.distance.toLocaleString(loc())}</td><td class="num">${r.charlie7.firstBitsPerChar} → <b>${r.charlie7.secondBitsPerChar}</b></td><td class="num">${r.kneserNey8.firstBitsPerChar} → ${r.kneserNey8.secondBitsPerChar}</td></tr>`).join('') + '</tbody></table>';
+      d.longRange.rows.map((r) => `<tr><td class="num">${r.distance.toLocaleString(loc())}</td><td class="num">${dec(r.charlie7.firstBitsPerChar, 3)} → <b>${dec(r.charlie7.secondBitsPerChar, 3)}</b></td><td class="num">${dec(r.kneserNey8.firstBitsPerChar, 3)} → ${dec(r.kneserNey8.secondBitsPerChar, 3)}</td></tr>`).join('') + '</tbody></table>';
     h += `<p class="proofnote">${esc(t('lrNote'))}</p>`;
   }
   for (const c of d.compression || []) {
@@ -630,8 +635,8 @@ function renderProof(d) {
   if (d.generation) {
     const g = d.generation;
     h += `<table class="results"><caption>${esc(t('genH'))}</caption><thead><tr><th></th><th class="num">20</th><th class="num">40</th></tr></thead><tbody>` +
-      g.runs.map((r) => `<tr><td>${esc(L(r.settings))}</td><td class="num">${r.copiedWindowsPercent['20']}%</td><td class="num">${r.copiedWindowsPercent['40']}%</td></tr>`).join('') +
-      `<tr class="cited"><td>${lang === 'tr' ? 'ayrılmış Shakespeare' : 'held-out Shakespeare'}</td><td class="num">${g.heldOutShakespeareCopiedWindowsPercent['20']}%</td><td class="num">${g.heldOutShakespeareCopiedWindowsPercent['40']}%</td></tr></tbody></table>`;
+      g.runs.map((r) => `<tr><td>${esc(L(r.settings))}</td><td class="num">${cp(r.copiedWindowsPercent['20'])}</td><td class="num">${cp(r.copiedWindowsPercent['40'])}</td></tr>`).join('') +
+      `<tr class="cited"><td>${lang === 'tr' ? 'ayrılmış Shakespeare' : 'held-out Shakespeare'}</td><td class="num">${cp(g.heldOutShakespeareCopiedWindowsPercent['20'])}</td><td class="num">${cp(g.heldOutShakespeareCopiedWindowsPercent['40'])}</td></tr></tbody></table>`;
     h += `<p class="proofnote">${esc(t('genNote'))}</p>`;
   }
   h += `<p class="proofnote">${esc(d.machine.cpu)} · Node ${esc(d.machine.node)} · ${esc(d.date.slice(0, 10))} · <a href="https://github.com/theomgdev/Charlie7/blob/main/BENCHMARKS.md">BENCHMARKS.md</a></p>`;

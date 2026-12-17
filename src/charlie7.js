@@ -15,7 +15,7 @@ import { Rng } from './rng.js';
 import { pack, unpack } from './serialize.js';
 import { PRESETS } from './presets.js';
 
-export const VERSION = '2.1.0';
+export const VERSION = '2.1.1';
 
 export { PRESETS } from './presets.js';
 
