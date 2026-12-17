@@ -31,8 +31,10 @@ const T = {
     zipIdle: 'Saniyede yaklaşık 40 KB. Dosyalar cihazında kalır.',
     method: 'Yöntem', size: 'Boyut', bpb: 'bayt başına bit',
     proofLead: 'İddialar herkesin kontrol edebileceği sayılar ister. Bu sayılar repodaki bench/run.js\'ten geliyor; nanoGPT\'nin karakter düzeyi Shakespeare testiyle aynı protokol.',
-    liveH: 'Burada kendin kontrol et', liveP: 'Yukarıdaki "Öğret" ile varsayılan modele Shakespeare\'i öğret (ilk %90\'ı okur), sonra hiç görmediği son %10\'u puanla.',
+    liveH: 'Burada kendin kontrol et', liveP: 'Yukarıdaki "Öğret" ile varsayılan modele Shakespeare\'i öğret (ilk %90\'ı okur), sonra hiç görmediği son %10\'u puanla. İki kez puanlanır: eğitilmiş bir transformer gibi dondurulmuş olarak ve okurken öğrenerek.',
     liveBtn: 'Ayrılan %10\'u puanla',
+    learnPrompt: 'Yazdığım metinden öğren', learnHint: 'Verdiğin başlangıçtan öğrendiğini saklar. Kendi yazdığından asla öğrenmez.',
+    forget: 'Metnimi unut',
     foot: 'Bu sayfa yapılırken hiçbir sinir ağı eğitilmedi.',
   },
 };
@@ -58,6 +60,13 @@ Object.assign(T.en, {
   liveRun: 'Scoring 111,540 unseen characters…', liveNeedShak: 'Teach it Shakespeare first.',
   liveResult: (r, p) => `${r.bitsPerChar.toFixed(4)} bits per character (${(r.bitsPerChar * Math.LN2).toFixed(4)} nats) on ${r.symbols.toLocaleString()} unseen characters, preset "${p}", in ${r.seconds.toFixed(1)} s.`,
   smallChosen: 'This device has limited memory, so the "small" preset was chosen. Pro mode lets you change it.',
+  liveFrozen: 'Frozen (like a trained transformer)', liveAdaptive: 'Learning while it reads', liveNano: 'nanoGPT "baby GPT" (published)',
+  liveDone: (n, p, sec) => `${n.toLocaleString('en-US')} unseen characters, preset "${p}", ${sec.toFixed(1)} s.`,
+  liveAgain: 'It has now read the held-out text, so a new score would not be fair. Press "Teach it" to test again.',
+  liveYours: (n) => `It also learned ${n.toLocaleString('en-US')} characters of your own text, which can move the score a little.`,
+  yoursLearned: (n) => `+ ${n.toLocaleString('en-US')} characters from your text`,
+  learnedNow: (n, b) => `Learned ${n.toLocaleString('en-US')} characters from your text (${b.toFixed(2)} bits per character: the lower, the more familiar it was).`,
+  forgetFile: 'This model came from a file. Load the file again to forget your text.',
   stopped: 'Stopped.', bigSave: 'Model files are large (often 100+ MB).', loaded: 'Model loaded.',
   tokS: 'characters per second',
 });
@@ -80,6 +89,13 @@ Object.assign(T.tr, {
   liveRun: 'Görülmemiş 111.540 karakter puanlanıyor…', liveNeedShak: 'Önce Shakespeare\'i öğret.',
   liveResult: (r, p) => `Görülmemiş ${r.symbols.toLocaleString('tr-TR')} karakterde karakter başına ${r.bitsPerChar.toFixed(4)} bit (${(r.bitsPerChar * Math.LN2).toFixed(4)} nat), "${p}" ayarı, ${r.seconds.toFixed(1)} sn.`,
   smallChosen: 'Bu cihazın belleği sınırlı, o yüzden "küçük" ayar seçildi. Pro modda değiştirebilirsin.',
+  liveFrozen: 'Dondurulmuş (eğitilmiş bir transformer gibi)', liveAdaptive: 'Okurken öğrenerek', liveNano: 'nanoGPT "baby GPT" (yayımlanmış)',
+  liveDone: (n, p, sec) => `Görülmemiş ${n.toLocaleString('tr-TR')} karakter, "${p}" ayarı, ${sec.toFixed(1)} sn.`,
+  liveAgain: 'Ayrılan metni artık okudu, yeni bir puan adil olmaz. Tekrar denemek için "Öğret"e bas.',
+  liveYours: (n) => `Senin metninden de ${n.toLocaleString('tr-TR')} karakter öğrendi; bu, puanı biraz oynatabilir.`,
+  yoursLearned: (n) => `+ senin metninden ${n.toLocaleString('tr-TR')} karakter`,
+  learnedNow: (n, b) => `Senin metninden ${n.toLocaleString('tr-TR')} karakter öğrendi (karakter başına ${b.toFixed(2)} bit: ne kadar düşükse o kadar tanıdıktı).`,
+  forgetFile: 'Bu model bir dosyadan geldi. Metnini unutması için dosyayı yeniden yükle.',
   stopped: 'Durduruldu.', bigSave: 'Model dosyaları büyüktür (çoğu zaman 100+ MB).', loaded: 'Model yüklendi.',
   tokS: 'karakter/saniye',
 });
@@ -98,6 +114,11 @@ function applyLang() {
 }
 let trainMsgFn = null, liveFn = null;
 function setTrainMsg(fn) { trainMsgFn = fn; $('#trainMsg').textContent = fn ? fn() : ''; }
+let trainMsgBase = null;
+function setTrainedMsg(fn) {
+  trainMsgBase = fn;
+  setTrainMsg(() => trainMsgBase() + (yoursLearned ? ` ${t('yoursLearned')(yoursLearned)}.` : ''));
+}
 $('#lang').onclick = () => { lang = lang === 'tr' ? 'en' : 'tr'; localStorage.setItem('c7.lang', lang); applyLang(); };
 
 /* ---------------- small helpers ---------------- */
@@ -154,6 +175,9 @@ const waiters = {};
 const once = (type) => new Promise((res) => (waiters[type] = res));
 let trainedCorpus = null;
 let trainedPreset = null;
+let lastLearnedPrompt = null;
+let yoursLearned = 0; // characters learned from the user's own prompts
+let heldOutRead = false; // the held-out text has been learned (adaptive score)
 let genId = 0;
 let tokens = [];
 let promptUsed = '';
@@ -303,7 +327,9 @@ async function doTrain() {
   heldOut = data.held || null;
   const s = m.stats;
   $('#bar').style.width = '100%';
-  setTrainMsg(() => `${t('learned')}: ${s.trainedSymbols.toLocaleString(loc())} ${t('chars')}, ${m.result.seconds.toFixed(1)} ${t('sec')} · ${s.trainBitsPerSymbol.toFixed(3)} ${t('bitsWhile')} · ${t('memory')} ${fmtBytes(s.memoryBytes)}. ${t('ready')}`);
+  yoursLearned = 0; lastLearnedPrompt = null; heldOutRead = false; $('#forget').hidden = true;
+  liveFn = null; $('#liveOut').textContent = ''; $('#liveTable').innerHTML = '';
+  setTrainedMsg(() => `${t('learned')}: ${s.trainedSymbols.toLocaleString(loc())} ${t('chars')}, ${m.result.seconds.toFixed(1)} ${t('sec')} · ${s.trainBitsPerSymbol.toFixed(3)} ${t('bitsWhile')} · ${t('memory')} ${fmtBytes(s.memoryBytes)}. ${t('ready')}`);
   busy(false);
   if (lowMem && opts.preset === 'small' && !pro.checked) toast(t('smallChosen'));
   return true;
@@ -321,6 +347,7 @@ function genOptions() {
   const o = {
     length: pro.checked ? Math.max(1, num('length', 600)) : 600,
     temperature: num('temperature', 0.8),
+    learnPrompt: $('#learnPrompt').checked,
   };
   if (pro.checked) {
     o.topK = num('topK', 0); o.topP = num('topP', 1); o.minP = num('minP', 0); o.maxCopy = num('maxCopy', 0);
@@ -364,17 +391,34 @@ $('#generate').onclick = async () => {
   busy(true);
   const id = ++genId;
   const t0 = performance.now();
-  worker.postMessage({ type: 'generate', prompt, opts: genOptions(), id });
+  const opts = genOptions();
+  // Learning the same beginning twice would count it twice: learn each new beginning once.
+  if (opts.learnPrompt && prompt === lastLearnedPrompt) opts.learnPrompt = false;
+  if (opts.learnPrompt) lastLearnedPrompt = prompt;
+  worker.postMessage({ type: 'generate', prompt, opts, id });
   const m = await once('gen-done');
   generating = false;
   cursorEl.remove(); cursorEl = null;
   busy(false);
   $('#copy').disabled = false;
   const sec = (performance.now() - t0) / 1000;
-  if (m.stopped) toast(t('stopped'));
+  if (m.learned && m.learned.symbols) {
+    yoursLearned += m.learned.symbols;
+    $('#forget').hidden = false;
+    if (trainMsgFn) $('#trainMsg').textContent = trainMsgFn();
+    toast(t('learnedNow')(m.learned.symbols, m.learned.bitsPerSymbol));
+  } else if (m.stopped) toast(t('stopped'));
   else if (pro.checked) toast(`${tokens.length} ${t('chars')} · ${Math.round(tokens.length / sec)} ${t('tokS')}`);
 };
 $('#stop').onclick = () => worker.postMessage({ type: 'stop' });
+// Forgetting = reading the original text again from scratch (counts cannot be un-counted).
+$('#forget').onclick = async () => {
+  if (isBusy) return;
+  if (trainedCorpus === 'file') { toast(t('forgetFile')); return; }
+  const radio = $(`input[name=corpus][value="${trainedCorpus}"]`);
+  if (radio) radio.checked = true;
+  await doTrain();
+};
 $('#prompt').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!$('#generate').disabled) $('#generate').click(); }
 });
@@ -461,7 +505,8 @@ $('#load').onchange = async (e) => {
   const m = await once('trained');
   if (m.error) return;
   trainedCorpus = 'file';
-  setTrainMsg(() => `${t('loaded')} ${m.stats.trainedSymbols.toLocaleString(loc())} ${t('chars')} · ${t('memory')} ${fmtBytes(m.stats.memoryBytes)}`);
+  yoursLearned = 0; lastLearnedPrompt = null; heldOutRead = false; $('#forget').hidden = true;
+  setTrainedMsg(() => `${t('loaded')} ${m.stats.trainedSymbols.toLocaleString(loc())} ${t('chars')} · ${t('memory')} ${fmtBytes(m.stats.memoryBytes)}`);
   busy(false);
 };
 
@@ -592,14 +637,28 @@ function renderProof(d) {
   h += `<p class="proofnote">${esc(d.machine.cpu)} · Node ${esc(d.machine.node)} · ${esc(d.date.slice(0, 10))} · <a href="https://github.com/theomgdev/Charlie7/blob/main/BENCHMARKS.md">BENCHMARKS.md</a></p>`;
   $('#proof').innerHTML = h;
 }
+function renderLive(fr, ad, preset, yours) {
+  const rows = [
+    { k: t('liveFrozen'), v: fr.bitsPerChar, cls: 'me' },
+    { k: t('liveAdaptive'), v: ad.bitsPerChar, cls: 'me' },
+    { k: t('liveNano'), v: 2.1203, cls: 'cited' },
+  ];
+  $('#liveTable').innerHTML = barTable(t('liveDone')(fr.symbols, preset, fr.seconds + ad.seconds), rows, t('bpc'));
+  $('#liveOut').textContent = yours ? t('liveYours')(yours) : '';
+}
 $('#liveEval').onclick = async () => {
   if (trainedCorpus !== 'shakespeare' || !heldOut) { $('#liveOut').textContent = t('liveNeedShak'); return; }
-  liveFn = null; $('#liveOut').textContent = t('liveRun');
+  if (heldOutRead) { toast(t('liveAgain')); return; }
+  liveFn = null; $('#liveOut').textContent = t('liveRun'); $('#liveTable').innerHTML = '';
   busy(true);
-  worker.postMessage({ type: 'evaluate', text: heldOut, adaptive: false });
-  const m = await once('evaluated');
+  worker.postMessage({ type: 'evaluateBoth', text: heldOut });
+  const m = await once('evaluatedBoth');
   busy(false);
-  if (!m.error) { const res = m.result, pr = trainedPreset; liveFn = () => t('liveResult')(res, pr); $('#liveOut').textContent = liveFn(); }
+  if (m.error) return;
+  heldOutRead = true;
+  const fr = m.frozen, ad = m.adaptive, pr = trainedPreset, yours = yoursLearned;
+  liveFn = () => { renderLive(fr, ad, pr, yours); return $('#liveOut').textContent; };
+  renderLive(fr, ad, pr, yours);
 };
 
 /* ---------------- start ---------------- */

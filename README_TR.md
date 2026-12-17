@@ -42,6 +42,7 @@ Transformer ile başa baş, önünde değil: fark %0,1. Önemli olan, oraya yaln
 ```bash
 git clone https://github.com/theomgdev/Charlie7.git && cd Charlie7
 node bin/charlie7.js chat bench/data/tinyshakespeare.txt      # öğren, sonra başlangıç yaz
+                                                              # --learn eklersen yazdıklarından da öğrenir
 node bin/charlie7.js train bench/data/tinyshakespeare.txt -o shakespeare.c7m
 node bin/charlie7.js generate -m shakespeare.c7m --prompt "ROMEO:" --length 500 --seed 7
 node bin/charlie7.js explain -m shakespeare.c7m --prompt "To be, or not to "

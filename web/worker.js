@@ -27,6 +27,7 @@ async function train({ text, options, append }) {
 
 async function generate({ prompt, opts, id }) {
   const my = ++genToken;
+  lm.lastLearned = null;
   const it = lm.stream(prompt, opts);
   let batch = [];
   let last = performance.now();
@@ -38,11 +39,11 @@ async function generate({ prompt, opts, id }) {
       batch = [];
       last = n;
       await tick();
-      if (my !== genToken) return post({ type: 'gen-done', id, stopped: true });
+      if (my !== genToken) return post({ type: 'gen-done', id, stopped: true, learned: lm.lastLearned });
     }
   }
   post({ type: 'tokens', id, tokens: batch });
-  post({ type: 'gen-done', id });
+  post({ type: 'gen-done', id, learned: lm.lastLearned });
 }
 
 const handlers = {
@@ -52,6 +53,12 @@ const handlers = {
   explain({ context }) { post({ type: 'explained', result: lm.explain(context, { topK: 10, window: 80 }) }); },
   predict({ context }) { post({ type: 'predicted', result: lm.predict(context, { topK: 10 }) }); },
   evaluate({ text, adaptive }) { post({ type: 'evaluated', result: lm.evaluate(text, { adaptive }) }); },
+  // Held-out score both ways: frozen first, then learning while reading (which keeps what it read).
+  evaluateBoth({ text }) {
+    const frozen = lm.evaluate(text);
+    const adaptive = lm.evaluate(text, { adaptive: true });
+    post({ type: 'evaluatedBoth', frozen, adaptive });
+  },
   save() { const b = lm.save(); post({ type: 'saved', bytes: b }, [b.buffer]); },
   load({ bytes }) { lm = Charlie7.load(bytes); post({ type: 'trained', result: null, stats: lm.stats() }); },
   compress({ bytes, options }) {

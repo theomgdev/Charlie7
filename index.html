@@ -8,7 +8,7 @@
 <meta property="og:title" content="Charlie7: text generation without neural networks">
 <meta property="og:description" content="Statistics and algorithms only. Matches a small transformer on Tiny Shakespeare, compresses better than PPMd, runs in your browser.">
 <link rel="icon" href="web/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="web/style.css?v=2.0.1">
+<link rel="stylesheet" href="web/style.css?v=2.1.0">
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
@@ -95,11 +95,13 @@
           <label class="pro-only"><span>min-p</span> <input type="number" id="minP" value="0" min="0" max="0.9" step="0.01"></label>
           <label class="pro-only"><span data-i18n="maxCopy">Max copy</span> <input type="number" id="maxCopy" value="0" min="0" title="Never copy more than this many characters in a row from the training text (0 = no limit)"></label>
           <label class="pro-only"><span data-i18n="seed">Seed</span> <input type="number" id="seed" placeholder="random"></label>
+          <label class="learnbox"><input type="checkbox" id="learnPrompt"> <span><b data-i18n="learnPrompt">Learn from my text</b><small data-i18n="learnHint">It keeps what it learns from the beginning you give it. It never learns from its own writing.</small></span></label>
         </div>
         <div class="btns">
           <button class="primary" id="generate" data-i18n="generate">Write</button>
           <button id="stop" disabled data-i18n="stop">Stop</button>
           <button id="copy" disabled data-i18n="copy">Copy text</button>
+          <button id="forget" hidden data-i18n="forget">Forget my text</button>
         </div>
       </div>
       <div class="outwrap">
@@ -149,9 +151,10 @@
     <div id="proof"></div>
     <div class="card live">
       <h3 data-i18n="liveH">Check it yourself, here</h3>
-      <p data-i18n="liveP">Teach the default model Shakespeare with the "Teach it" button above (it reads the first 90%), then score the last 10%, which it has never seen.</p>
+      <p data-i18n="liveP">Teach the default model Shakespeare with the "Teach it" button above (it reads the first 90%), then score the last 10%, which it has never seen. It is scored twice: frozen, like a trained transformer, and learning while it reads.</p>
       <button id="liveEval" disabled data-i18n="liveBtn">Score the held-out 10%</button>
       <p id="liveOut" class="mono"></p>
+      <div id="liveTable"></div>
     </div>
   </section>
 
@@ -198,6 +201,6 @@
   <span data-i18n="foot">No neural networks were trained in the making of this page.</span>
 </footer>
 <noscript><p class="noscript">Charlie7 runs in your browser and needs JavaScript.</p></noscript>
-<script type="module" src="web/app.js?v=2.0.1"></script>
+<script type="module" src="web/app.js?v=2.1.0"></script>
 </body>
 </html>

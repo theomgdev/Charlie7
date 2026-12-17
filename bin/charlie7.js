@@ -24,7 +24,7 @@ Usage:
                     [--top-k K] [--top-p P] [--min-p P] [--max-copy N] [--seed S]
   charlie7 eval -m <model.c7m> <text-file> [--adaptive]
   charlie7 explain -m <model.c7m> --prompt TEXT
-  charlie7 chat <text-file> [model options]
+  charlie7 chat <text-file> [--learn] [model options]   (--learn: also learn what you type)
   charlie7 compress <file> [-o <file.c7z>] [model options]
   charlie7 decompress <file.c7z> [-o <file>]
 
@@ -161,7 +161,7 @@ async function main() {
       rl.prompt();
       for await (const line of rl) {
         process.stdout.write(line);
-        for (const t of lm.stream(line, genOptions(args))) process.stdout.write(t.token);
+        for (const t of lm.stream(line, { ...genOptions(args), learnPrompt: !!args.learn })) process.stdout.write(t.token);
         process.stdout.write('\n');
         rl.prompt();
       }

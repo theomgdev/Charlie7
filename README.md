@@ -42,6 +42,7 @@ On par with the transformer, not ahead of it: the difference is 0.1%. The point 
 ```bash
 git clone https://github.com/theomgdev/Charlie7.git && cd Charlie7
 node bin/charlie7.js chat bench/data/tinyshakespeare.txt      # learn, then type prompts
+                                                              # add --learn to also learn what you type
 node bin/charlie7.js train bench/data/tinyshakespeare.txt -o shakespeare.c7m
 node bin/charlie7.js generate -m shakespeare.c7m --prompt "ROMEO:" --length 500 --seed 7
 node bin/charlie7.js explain -m shakespeare.c7m --prompt "To be, or not to "
@@ -81,8 +82,9 @@ const original = decompress(packed);
 |---|---|
 | `new Charlie7(options)` | `tokenizer: 'char' \| 'byte'`, `preset: 'default' \| 'small' \| 'large' \| 'kn'`, plus any model option below |
 | `train(text)` / `trainAsync(text, { onProgress })` | Learn from text in one pass. Can be called again to keep learning. |
-| `generate(prompt, opts)` / `stream(prompt, opts)` | `length`, `temperature`, `topK`, `topP`, `minP`, `maxCopy` (limit verbatim copying), `seed`, `stop` |
-| `evaluate(text, { adaptive, context })` | Cross-entropy on text: bits per char, nats, perplexity |
+| `generate(prompt, opts)` / `stream(prompt, opts)` | `length`, `temperature`, `topK`, `topP`, `minP`, `maxCopy` (limit verbatim copying), `seed`, `stop`, `learnPrompt` (learn the prompt for good before writing; the generated text is never learned) |
+| `learnContext(text)` | Learn a piece of text and keep it as the current context |
+| `evaluate(text, { adaptive, context })` | Cross-entropy on text: bits per char, nats, perplexity. `adaptive: true` keeps learning while it reads (the model keeps what it read). |
 | `predict(context, { topK })` | The most likely next tokens |
 | `explain(context)` | Predictions, expert weights, n-gram counts, recalled passages |
 | `save()` / `Charlie7.load(bytes)` | Binary model file (`.c7m`) |

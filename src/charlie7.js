@@ -15,7 +15,7 @@ import { Rng } from './rng.js';
 import { pack, unpack } from './serialize.js';
 import { PRESETS } from './presets.js';
 
-export const VERSION = '2.0.0';
+export const VERSION = '2.1.0';
 
 export { PRESETS } from './presets.js';
 
@@ -54,6 +54,7 @@ export class Charlie7 {
     this.model = null;
     this.trainedSymbols = 0;
     this.trainBits = 0;
+    this.lastLearned = null; // result of the last stream({ learnPrompt }) call
     if (this.options.tokenizer === 'byte') this._init(new ByteTokenizer());
     else if (this.options.vocab) this._init(CharTokenizer.fromText(this.options.vocab, this.options.extraChars));
   }
@@ -132,6 +133,29 @@ export class Charlie7 {
     if (!this.model) throw new Error('train() the model first');
   }
 
+  /**
+   * Learn from a piece of text as context: predict each symbol, count it, and
+   * leave the context pointing at the end of the text (ready to continue it).
+   * Used by stream({ learnPrompt: true }) and handy for chat-style use.
+   * @returns {{symbols:number, bitsPerSymbol:number}}
+   */
+  learnContext(text) {
+    this._need();
+    const m = this.model;
+    m.frozen = false;
+    m.resetContext();
+    const ids = this.tokenizer.encode(text);
+    let bits = 0;
+    for (const x of ids) {
+      bits -= Math.log2(m.probOf(x));
+      m.advance(x, true);
+    }
+    m.frozen = true;
+    this.trainedSymbols += ids.length;
+    this.trainBits += bits;
+    return { symbols: ids.length, bitsPerSymbol: ids.length ? bits / ids.length : 0 };
+  }
+
   /** Feed context without learning. */
   _prime(context) {
     const m = this.model;
@@ -198,13 +222,17 @@ export class Charlie7 {
    *   from the training text (0 = no limit)
    * @param {number} [o.seed] random seed (deterministic output)
    * @param {string[]} [o.stop] stop when the output ends with one of these
+   * @param {boolean} [o.learnPrompt=false] learn from the prompt before writing (changes
+   *   the model for good, like train()). The generated text itself is never learned:
+   *   a model that studies its own output only reinforces its own habits.
    */
   *stream(prompt = '', o = {}) {
     this._need();
     const { length = 300, temperature = 0.8, topK = 0, topP = 1, minP = 0, maxCopy = 0, stop = [] } = o;
     const rng = new Rng(o.seed ?? (Date.now() ^ (Math.random() * 4294967296)) >>> 0);
     const m = this.model;
-    this._prime(prompt.length ? prompt : '\n');
+    if (o.learnPrompt && prompt.length) this.lastLearned = this.learnContext(prompt);
+    else this._prime(prompt.length ? prompt : '\n');
     const byte = this.tokenizer.type === 'byte';
     const decoder = byte ? new TextDecoder() : null;
     let text = '';
