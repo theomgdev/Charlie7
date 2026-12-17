@@ -279,7 +279,7 @@ let trainStart = 0;
 function onProgress(m) {
   $('#bar').style.width = (m.frac * 100).toFixed(1) + '%';
   const rate = m.symbols / Math.max(0.001, m.seconds);
-  $('#trainMsg').textContent = `${t('learning')} ${m.symbols.toLocaleString()} ${t('chars')} · ${m.bitsPerSymbol.toFixed(3)} ${t('bitsWhile')} · ${Math.round(rate).toLocaleString()}/s`;
+  $('#trainMsg').textContent = `${t('learning')} ${m.symbols.toLocaleString(loc())} ${t('chars')} · ${m.bitsPerSymbol.toFixed(3)} ${t('bitsWhile')} · ${Math.round(rate).toLocaleString(loc())}/s`;
 }
 
 async function doTrain() {
