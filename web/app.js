@@ -7,23 +7,25 @@ const T = {
   en: {},
   tr: {
     skip: 'İçeriğe geç',
-    tagline: 'sinir ağıyla değil, istatistikle metin üretimi',
+    tagline: 'Sinir ağı kullanmadan metin üretimi',
+    pitch: 'Romeo şimdi ne derdi? Harf harf yazan bir dil modeli geliştirdim. Yazdığı herhangi bir harfe tıkla, onu hangi olasılıkla seçtiğini gör.',
+    story: 'Cahit Karahan · Deney notları', related: 'OdyssNet deneyleri',
     tabWrite: 'Yaz', tabWhy: 'Neden bu harf?', tabZip: 'Sıkıştır', tabProof: 'Kanıt', tabHow: 'Nasıl çalışır',
     pro: 'Pro mod',
-    step1: 'Okuması için bir metin seç',
+    step1: 'Okuyacağı metni seç',
     cShak: 'Shakespeare', cShakD: '1,1 MB oyun metni, klasik test verisi',
-    cOtt: 'Osmanlı tarihi (Türkçe)', cOttD: '2,6 MB Türkçe Vikipedi, 2024 verisi',
+    cOtt: 'Osmanlı tarihi', cOttD: '2,6 MB Türkçe Vikipedi, 2024 verisi',
     cOwn: 'Kendi metnin', cOwnD: 'yapıştır ya da .txt bırak, cihazından çıkmaz',
     ownPh: 'Buraya birkaç sayfa metin yapıştır (ne kadar çok o kadar iyi: 100 KB ve üstü) ya da bir .txt dosyası bırak.',
     preset: 'Hazır ayar', pDefault: 'varsayılan (en iyi, 1 MB metin için ~200 MB)', pSmall: 'küçük (hızlı, hafif)', pLarge: 'büyük (daha çok uzman)', pKn: 'yalnız Kneser–Ney (karşılaştırma)',
     order: 'En uzun n-gram', matchLens: 'Eşleşme uzunlukları', limit: 'En fazla okunacak karakter',
     train: 'Öğret', trainIdle: 'Shakespeare için 10–20 saniye sürer. Her şey senin cihazında çalışır.',
     saveModel: 'Modeli kaydet', loadModel: 'Model yükle',
-    step2: 'Bir başlangıç ver, gerisini o yazsın',
+    step2: 'İlk satırı yaz',
     temp: 'Yaratıcılık', length: 'Uzunluk', maxCopy: 'En fazla kopya', seed: 'Tohum',
     generate: 'Yaz', stop: 'Durdur', copy: 'Metni kopyala',
     lgNew: 'modelin kendi kurduğu', lgCopy: 'okuduğu bir pasajı sürdürüyor (16+ karakter)', lgHover: 'Neden seçildiğini görmek için bir harfe tıkla.',
-    outEmpty: 'Yaz\'a bas. Henüz bir şey okumadıysa önce seçtiğin metni okur.',
+    outEmpty: '“Yaz”a bastığında seçtiğin metni okuyup ilk satırının devamını yazacak.',
     whyLead: 'Her tahmin, küçük ve okunabilir uzmanlar arasında bir oylama. Bir başlangıç yaz; kim neye oy verdi ve şu an kime ne kadar güveniliyor, gör.',
     explain: 'Sıradaki harfi açıkla', whyPred: 'Sırada ne var', whyExperts: 'Burada kime güveniliyor', whyCounts: 'Eğitimde bu bağlamdan sonra ne geldi', whyMatch: 'Hatırladığı pasajlar',
     zipLead: 'İyi tahmin eden bir model metni daha az bitle saklayabilir: her harf −log₂(olasılık) bit tutar. Charlie7 tahminlerini aritmetik kodlamayla kayıpsız bir sıkıştırıcıya çevirir. Önceden eğitim gerekmez, okurken öğrenir.',
@@ -42,6 +44,7 @@ const T = {
 for (const el of $$('[data-i18n]')) T.en[el.dataset.i18n] = el.textContent;
 for (const el of $$('[data-i18n-ph]')) T.en[el.dataset.i18nPh] = el.placeholder;
 Object.assign(T.en, {
+  changedSource: 'The previous model is still active. Press Teach it to replace it with this source.',
   reading: 'Downloading the text…', learning: 'Reading', learned: 'Learned', chars: 'characters',
   bitsWhile: 'bits per character while learning', memory: 'memory', ready: 'Ready. Press Write.', sec: 's',
   needText: 'Paste or drop some text first (at least a few hundred characters).',
@@ -71,6 +74,7 @@ Object.assign(T.en, {
   tokS: 'characters per second',
 });
 Object.assign(T.tr, {
+  changedSource: 'Önceki model hâlâ etkin. Yeni metne geçmek için “Öğret”e bas.',
   reading: 'Metin indiriliyor…', learning: 'Okunuyor', learned: 'Öğrendi', chars: 'karakter',
   bitsWhile: 'öğrenirken karakter başına bit', memory: 'bellek', ready: 'Hazır. Yaz\'a bas.', sec: 'sn',
   needText: 'Önce biraz metin yapıştır ya da bırak (en az birkaç yüz karakter).',
@@ -99,13 +103,35 @@ Object.assign(T.tr, {
   stopped: 'Durduruldu.', bigSave: 'Model dosyaları büyüktür (çoğu zaman 100+ MB).', loaded: 'Model yüklendi.',
   tokS: 'karakter/saniye',
 });
-let lang = localStorage.getItem('c7.lang') || ((navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en');
+function readSetting(key) { try { return localStorage.getItem(key); } catch { return null; } }
+function saveSetting(key, value) { try { localStorage.setItem(key, value); } catch {} }
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('#theme').setAttribute('aria-pressed', String(dark));
+  $('meta[name=theme-color]').content = dark ? '#191916' : '#f8f7f2';
+}
+setTheme(readSetting('c7.theme') === 'dark');
+$('#theme').onclick = () => {
+  setTheme(document.documentElement.dataset.theme !== 'dark');
+  saveSetting('c7.theme', document.documentElement.dataset.theme);
+};
+const savedLanguage = readSetting('c7.lang');
+let lang = ['tr', 'en'].includes(savedLanguage) ? savedLanguage : ((navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const t = (k) => (T[lang][k] ?? T.en[k] ?? k);
 const loc = () => (lang === 'tr' ? 'tr-TR' : 'en-US');
 /** A number with d decimals in the page language (Turkish uses a decimal comma). */
 const dec = (x, d) => Number(x).toLocaleString(loc(), { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: false });
 function applyLang() {
   document.documentElement.lang = lang;
+  const tr = lang === 'tr';
+  $('#creator').href = 'https://theomgdev.github.io/' + (tr ? 'tr/' : '');
+  $('#case').href = 'https://theomgdev.github.io/' + (tr ? 'tr/projeler/' : 'projects/') + 'charlie7/';
+  $('#theme').setAttribute('aria-label', tr ? 'Koyu tema' : 'Dark mode');
+  $('#prompt').setAttribute('aria-label', tr ? 'İlk satır' : 'Opening line');
+  $('#ownText').setAttribute('aria-label', t('cOwn'));
+  $('.tabs').setAttribute('aria-label', tr ? 'Bölümler' : 'Sections');
+  $('.corpora').setAttribute('aria-label', t('step1'));
+  $('.switch').title = tr ? 'Tüm ayarları göster' : 'Show every setting';
   for (const el of $$('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of $$('[data-i18n-ph]')) el.placeholder = t(el.dataset.i18nPh);
   for (const el of $$('[data-lang]')) el.hidden = el.dataset.lang !== lang;
@@ -121,7 +147,7 @@ function setTrainedMsg(fn) {
   trainMsgBase = fn;
   setTrainMsg(() => trainMsgBase() + (yoursLearned ? ` ${t('yoursLearned')(yoursLearned)}.` : ''));
 }
-$('#lang').onclick = () => { lang = lang === 'tr' ? 'en' : 'tr'; localStorage.setItem('c7.lang', lang); applyLang(); };
+$('#lang').onclick = () => { lang = lang === 'tr' ? 'en' : 'tr'; saveSetting('c7.lang', lang); applyLang(); };
 
 /* ---------------- small helpers ---------------- */
 function toast(msg, err = false) {
@@ -154,11 +180,13 @@ function selectTab(id) {
     b.tabIndex = on ? 0 : -1;
     $('#' + b.getAttribute('aria-controls')).hidden = !on;
   }
+  $('#intro').hidden = id !== 'tab-write';
+  $('.model').hidden = id === 'tab-how' || id === 'tab-zip';
   if (id === 'tab-proof') loadProof();
   history.replaceState(null, '', '#' + id.slice(4));
 }
 for (const b of $$('.tabs [role=tab]')) {
-  b.onclick = () => selectTab(b.id);
+  b.onclick = () => { selectTab(b.id); window.scrollTo(0,0); };
   b.onkeydown = (e) => {
     const tabs = $$('.tabs [role=tab]');
     const i = tabs.indexOf(b);
@@ -169,9 +197,9 @@ for (const b of $$('.tabs [role=tab]')) {
   };
 }
 const pro = $('#pro');
-pro.checked = localStorage.getItem('c7.pro') === '1';
+pro.checked = readSetting('c7.pro') === '1';
 const applyPro = () => document.body.classList.toggle('pro', pro.checked);
-pro.onchange = () => { localStorage.setItem('c7.pro', pro.checked ? '1' : '0'); applyPro(); };
+pro.onchange = () => { saveSetting('c7.pro', pro.checked ? '1' : '0'); applyPro(); };
 applyPro();
 
 /* ---------------- worker ---------------- */
@@ -267,6 +295,9 @@ $('#prompt').addEventListener('input', () => (promptTouched = true));
 for (const r of $$('input[name=corpus]')) {
   r.onchange = () => {
     $('#own').hidden = r.value !== 'own' || !r.checked;
+    if (trainedCorpus && r.value !== trainedCorpus) setTrainMsg(() => t('changedSource'));
+    else if (trainMsgBase) setTrainedMsg(trainMsgBase);
+    else if (!trainedCorpus) setTrainMsg(() => t('trainIdle'));
     if (!promptTouched && SOURCES[r.value]) $('#prompt').value = SOURCES[r.value].prompt;
   };
 }
@@ -299,6 +330,7 @@ let isBusy = false;
 function busy(on) {
   isBusy = on;
   $('#train').disabled = on;
+  for (const radio of $$('input[name=corpus]')) radio.disabled = on;
   const ready = !on && !!trainedCorpus;
   for (const id of ['why', 'save', 'liveEval']) $('#' + id).disabled = !ready;
   $('#generate').disabled = on; // untrained: Write teaches first
@@ -456,6 +488,8 @@ out.addEventListener('click', (e) => {
     const ctx = promptUsed + tokens.slice(0, i).map((x) => x.token).join('');
     $('#whyCtx').value = ctx.slice(-120);
     selectTab('tab-why');
+    $('#whyCtx').focus();
+    $('#whyCtx').scrollIntoView({block:'center'});
     explain();
   };
 });
@@ -669,4 +703,4 @@ $('#liveEval').onclick = async () => {
 /* ---------------- start ---------------- */
 applyLang();
 const hash = location.hash.slice(1);
-if (hash && $('#tab-' + hash)) selectTab('tab-' + hash);
+if (document.getElementById('tab-' + hash)?.matches('.tabs [role=tab]')) selectTab('tab-' + hash);

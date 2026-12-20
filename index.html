@@ -6,23 +6,30 @@
 <title>Charlie7: text generation without neural networks</title>
 <meta name="description" content="A language model built only from statistics and algorithms: Kneser–Ney, Pitman–Yor, long-range match models and online Bayesian mixing. No neural networks. Runs in your browser.">
 <meta property="og:title" content="Charlie7: text generation without neural networks">
-<meta property="og:description" content="Statistics and algorithms only. Matches a small transformer on Tiny Shakespeare, compresses better than PPMd, runs in your browser.">
+<meta property="og:description" content="Give Charlie7 a few lines. Watch it write in your browser, then click a letter to inspect the prediction.">
+<meta property="og:image" content="https://theomgdev.github.io/Charlie7/web/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f8f7f2">
+<link rel="canonical" href="https://theomgdev.github.io/Charlie7/">
+<script>
+try { if (localStorage.getItem('c7.theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
+</script>
 <link rel="icon" href="web/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="web/style.css?v=2.1.1">
+<link rel="stylesheet" href="web/style.css?v=2.1.1-ck1">
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <header class="top">
   <div class="brand">
-    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><use href="web/icon.svg#mark"/></svg>
-    <div>
-      <strong>Charlie7</strong>
-      <span class="tag" data-i18n="tagline">text generation with statistics, not neural networks</span>
-    </div>
+    <a href="https://theomgdev.github.io/" aria-label="Cahit Karahan" id="creator">
+      <svg viewBox="0 0 76 42" width="46" height="26" aria-hidden="true"><path fill="currentColor" d="M32 10A18 18 0 1 0 32 32l-7-5a9.5 9.5 0 1 1 0-12zM31 3h9v13L52 3h11L47 20l16 19H51L40 25v14h-9z"/><circle cx="69" cy="34.5" r="4.8" fill="#ff4a12"/></svg>
+      <span>Cahit Karahan</span>
+    </a>
+    <strong>Charlie7</strong>
   </div>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" id="tab-write" aria-controls="panel-write" aria-selected="true" data-i18n="tabWrite">Write</button>
-    <button role="tab" id="tab-why" aria-controls="panel-why" aria-selected="false" data-i18n="tabWhy">Why this word?</button>
+    <button role="tab" id="tab-why" aria-controls="panel-why" aria-selected="false" data-i18n="tabWhy">Why this letter?</button>
     <button role="tab" id="tab-zip" aria-controls="panel-zip" aria-selected="false" data-i18n="tabZip">Compress</button>
     <button role="tab" id="tab-proof" aria-controls="panel-proof" aria-selected="false" data-i18n="tabProof">Proof</button>
     <button role="tab" id="tab-how" aria-controls="panel-how" aria-selected="false" data-i18n="tabHow">How it works</button>
@@ -31,16 +38,29 @@
     <label class="switch" title="Show every setting">
       <input type="checkbox" id="pro"><span data-i18n="pro">Pro mode</span>
     </label>
+    <button id="theme" aria-label="Dark mode" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true">
+        <path class="moon" d="M20.5 15A9 9 0 0 1 9 3.5 9 9 0 1 0 20.5 15Z"/>
+        <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1V5 M12 19V23 M1 12H5 M19 12H23 M4 4L7 7 M17 17L20 20 M20 4L17 7 M7 17L4 20"/></g>
+      </svg>
+    </button>
     <button class="lang" id="lang" aria-label="Türkçe / English">TR</button>
     <a class="gh" href="https://github.com/theomgdev/Charlie7" aria-label="GitHub repository">GitHub</a>
   </div>
 </header>
 
 <main id="main">
-  <!-- model strip: always visible -->
+  <div id="intro">
+    <div>
+      <p class="kicker" data-i18n="tagline">Text generation without neural networks</p>
+      <h1>Charlie7<span>.</span></h1>
+      <p class="deck" data-i18n="pitch">What would Romeo say next? I built a language model that writes one letter at a time. Click any letter to see the odds behind it.</p>
+    </div>
+    <img src="web/folio.svg" width="520" height="264" alt="">
+  </div>
   <section class="model" aria-labelledby="model-h">
     <h2 id="model-h" class="sr" data-i18n="modelH">Model</h2>
-    <div class="step"><span class="n">1</span><span data-i18n="step1">Pick something for it to read</span></div>
+    <div class="step"><span class="n">1</span><span data-i18n="step1">Choose a text to learn from</span></div>
     <div class="corpora" role="radiogroup" aria-label="Training text">
       <label class="corpus"><input type="radio" name="corpus" value="shakespeare" checked>
         <b data-i18n="cShak">Shakespeare</b><small data-i18n="cShakD">1.1 MB of plays, the classic benchmark</small></label>
@@ -50,7 +70,7 @@
         <b data-i18n="cOwn">Your own text</b><small data-i18n="cOwnD">paste or drop a .txt file, it never leaves your device</small></label>
     </div>
     <div class="own" id="own" hidden>
-      <textarea id="ownText" rows="5" spellcheck="false" data-i18n-ph="ownPh" placeholder="Paste a few pages of text here (more is better: 100 KB and up), or drop a .txt file."></textarea>
+      <textarea id="ownText" aria-label="Your training text" rows="5" spellcheck="false" data-i18n-ph="ownPh" placeholder="Paste a few pages of text here (more is better: 100 KB and up), or drop a .txt file."></textarea>
       <input type="file" id="ownFile" accept=".txt,.md,.csv,.json,.js,.html,text/*">
     </div>
     <div class="pro-only settings" id="modelSettings">
@@ -80,10 +100,10 @@
 
   <!-- WRITE -->
   <section class="panel" id="panel-write" role="tabpanel" aria-labelledby="tab-write">
-    <div class="step"><span class="n">2</span><span data-i18n="step2">Give it a beginning and let it write</span></div>
+    <div class="step"><span class="n">2</span><span data-i18n="step2">Write the opening line</span></div>
     <div class="writegrid">
       <div class="prompt">
-        <textarea id="prompt" rows="3" spellcheck="false">ROMEO:
+        <textarea id="prompt" aria-label="Opening line" rows="3" spellcheck="false">ROMEO:
 </textarea>
         <div class="controls">
           <label class="temp"><span data-i18n="temp">Creativity</span>
@@ -110,7 +130,7 @@
           <span><i class="sw copy"></i><span data-i18n="lgCopy">continues a passage it read (16+ chars)</span></span>
           <span class="hint" data-i18n="lgHover">Click a letter to see why it was chosen.</span>
         </div>
-        <div id="out" class="out" aria-live="polite" tabindex="0"><p class="empty" data-i18n="outEmpty">Press Write. If it has not read anything yet, it reads the text you picked first.</p></div>
+        <div id="out" class="out" aria-live="polite" tabindex="0"><p class="empty" data-i18n="outEmpty">Press Write to train and continue your opening line in one step.</p></div>
       </div>
     </div>
   </section>
@@ -197,11 +217,11 @@
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <footer class="foot">
-  <span><a href="https://theomgdev.github.io/projects/charlie7/" target="_blank" rel="noopener noreferrer">Cahit Karahan · Benchmark notes</a> · <a href="https://theomgdev.github.io/odyssnet/" target="_blank" rel="noopener noreferrer">Neural experiments in OdyssNet</a></span>
+  <span><a id="case" data-i18n="story" href="https://theomgdev.github.io/projects/charlie7/" target="_blank" rel="noopener noreferrer">Cahit Karahan · Benchmark notes</a> · <a data-i18n="related" href="https://theomgdev.github.io/OdyssNet/" target="_blank" rel="noopener noreferrer">Neural experiments in OdyssNet</a></span>
   <span>MIT License · <a href="https://github.com/theomgdev/Charlie7">theomgdev/Charlie7</a></span>
   <span data-i18n="foot">No neural networks were trained in the making of this page.</span>
 </footer>
 <noscript><p class="noscript">Charlie7 runs in your browser and needs JavaScript.</p></noscript>
-<script type="module" src="web/app.js?v=2.1.1"></script>
+<script type="module" src="web/app.js?v=2.1.1-ck1"></script>
 </body>
 </html>
