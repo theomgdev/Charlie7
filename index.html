@@ -9,22 +9,19 @@
 <meta property="og:description" content="Give Charlie7 a few lines. Watch it write in your browser, then click a letter to inspect the prediction.">
 <meta property="og:image" content="https://theomgdev.github.io/Charlie7/web/cover.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f8f7f2">
+<meta name="theme-color" content="#f4f0e8">
 <link rel="canonical" href="https://theomgdev.github.io/Charlie7/">
 <script>
 try { if (localStorage.getItem('c7.theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
 </script>
 <link rel="icon" href="web/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="web/style.css?v=2.1.1-ck1">
+<link rel="stylesheet" href="web/style.css?v=2.1.1-book2">
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <header class="top">
   <div class="brand">
-    <a href="https://theomgdev.github.io/" aria-label="Cahit Karahan" id="creator">
-      <svg viewBox="0 0 76 42" width="46" height="26" aria-hidden="true"><path fill="currentColor" d="M32 10A18 18 0 1 0 32 32l-7-5a9.5 9.5 0 1 1 0-12zM31 3h9v13L52 3h11L47 20l16 19H51L40 25v14h-9z"/><circle cx="69" cy="34.5" r="4.8" fill="#ff4a12"/></svg>
-      <span>Cahit Karahan</span>
-    </a>
+    <svg class="logo" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><use href="web/icon.svg#mark"/></svg>
     <strong>Charlie7</strong>
   </div>
   <nav class="tabs" role="tablist" aria-label="Sections">
@@ -53,7 +50,7 @@ try { if (localStorage.getItem('c7.theme') === 'dark') document.documentElement.
   <div id="intro">
     <div>
       <p class="kicker" data-i18n="tagline">Text generation without neural networks</p>
-      <h1>Charlie7<span>.</span></h1>
+      <h1>Charlie7</h1>
       <p class="deck" data-i18n="pitch">What would Romeo say next? I built a language model that writes one letter at a time. Click any letter to see the odds behind it.</p>
     </div>
     <img src="web/folio.svg" width="520" height="264" alt="">
@@ -217,11 +214,11 @@ try { if (localStorage.getItem('c7.theme') === 'dark') document.documentElement.
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <footer class="foot">
-  <span><a id="case" data-i18n="story" href="https://theomgdev.github.io/projects/charlie7/" target="_blank" rel="noopener noreferrer">Cahit Karahan · Benchmark notes</a> · <a data-i18n="related" href="https://theomgdev.github.io/OdyssNet/" target="_blank" rel="noopener noreferrer">Neural experiments in OdyssNet</a></span>
+  <span><a id="case" data-i18n="story" href="https://theomgdev.github.io/projects/charlie7/" target="_blank" rel="noopener noreferrer">Benchmark notes</a> · <a data-i18n="related" href="https://theomgdev.github.io/OdyssNet/" target="_blank" rel="noopener noreferrer">Neural experiments in OdyssNet</a></span>
   <span>MIT License · <a href="https://github.com/theomgdev/Charlie7">theomgdev/Charlie7</a></span>
   <span data-i18n="foot">No neural networks were trained in the making of this page.</span>
 </footer>
 <noscript><p class="noscript">Charlie7 runs in your browser and needs JavaScript.</p></noscript>
-<script type="module" src="web/app.js?v=2.1.1-ck1"></script>
+<script type="module" src="web/app.js?v=2.1.1-book2"></script>
 </body>
 </html>

@@ -1,28 +1,35 @@
-/* CK typefaces, served locally. */
-@font-face { font-family: "Mona Sans"; font-style: normal; font-weight: 200 900; font-display: swap; src: url(fonts/monasans-normal-latin.woff2) format("woff2"); }
-@font-face { font-family: "Mona Sans"; font-style: normal; font-weight: 200 900; font-display: swap; src: url(fonts/monasans-normal-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F; }
-@font-face { font-family: "Literata"; font-style: normal; font-weight: 200 900; font-display: swap; src: url(fonts/literata-normal-latin.woff2) format("woff2"); }
-@font-face { font-family: "Literata"; font-style: normal; font-weight: 200 900; font-display: swap; src: url(fonts/literata-normal-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F; }
-@font-face { font-family: "Literata"; font-style: italic; font-weight: 200 900; font-display: swap; src: url(fonts/literata-italic-latin.woff2) format("woff2"); }
-@font-face { font-family: "Literata"; font-style: italic; font-weight: 200 900; font-display: swap; src: url(fonts/literata-italic-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F; }
-@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 100 800; font-display: swap; src: url(fonts/jetbrainsmono-latin.woff2) format("woff2"); }
-@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 100 800; font-display: swap; src: url(fonts/jetbrainsmono-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F; }
-
 :root {
-  --paper: #f8f7f2; --paper2: #eeece5; --card: #fffefa;
-  --ink: #191916; --muted: #58574f; --line: #cdccc2;
-  --accent: #ff4a12; --accent-ink: #191916; --rust: #ad370b;
-  --copy: #2c6b5a; --copy-bg: #d5e6df; --focus: #ad370b;
-  --serif: "Literata", Georgia, serif;
-  --sans: "Mona Sans", system-ui, sans-serif;
-  --mono: "JetBrains Mono", monospace;
+  --paper: #f4f0e8;
+  --paper2: #ebe5d8;
+  --card: #fbf9f4;
+  --ink: #1d1b17;
+  --muted: #655f53;
+  --line: #d6cdbb;
+  --accent: #c8432a;
+  --accent-ink: #fff8f2;
+  --copy: #2c6b5a;
+  --copy-bg: #d5e6df;
+  --focus: #2457c5;
+  --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --rust: #a53a26;
   color-scheme: light;
 }
 :root[data-theme=dark] {
-  --paper: #191916; --paper2: #2e2d29; --card: #23231f;
-  --ink: #f8f7f2; --muted: #c7c4ba; --line: #53524a; --rust: #ff936e;
-  --copy: #7cc4ac; --copy-bg: #1f3a32; --focus: #ff936e;
-  color-scheme: dark;
+    --paper: #16150f;
+    --paper2: #201e17;
+    --card: #1c1a14;
+    --ink: #ebe4d4;
+    --muted: #a69e8c;
+    --line: #3a362b;
+    --accent: #e8664a;
+    --accent-ink: #1a0d08;
+    --copy: #7cc4ac;
+    --copy-bg: #1f3a32;
+    --focus: #8fb0ff;
+    --rust: #f09379;
+    color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -56,9 +63,9 @@ header.top {
   background: var(--paper);
   z-index: 5;
 }
-.brand, .brand a, .tools, .tabs, .switch { display: flex; align-items: center; }
-.brand a { gap: 8px; text-decoration: none; font-weight: 750; letter-spacing: -.045em; }
-.brand strong { margin-left: 18px; border-left: 1px solid var(--line); padding-left: 18px; font-size: .95rem; letter-spacing: -.03em; }
+.brand, .tools, .tabs, .switch { display: flex; align-items: center; }
+.brand { gap: 9px; }
+.brand strong { font: bold 1.28rem var(--serif); letter-spacing: -.04em; }
 .tabs { justify-content: center; }
 .tabs button { border-radius: 0; background: none; border: 0; padding: 9px 12px; color: var(--muted); font-size: .92rem; white-space: nowrap; }
 .tabs button:hover { color: var(--ink); background: var(--paper2); }
@@ -78,8 +85,7 @@ main { width: min(1160px, 92%); margin: 0 auto; padding: 0 0 48px; flex: 1; min-
 #intro img { width: 100%; height: auto; max-height: 234px; }
 [data-theme=dark] #intro img { filter: invert(1) hue-rotate(180deg); }
 .kicker, .step .n { color: var(--rust); text-transform: uppercase; letter-spacing: .05em; font: 400 .77rem/1.45 var(--mono); }
-h1 { font: 800 clamp(4rem,7.8vw,7rem)/1 var(--sans); letter-spacing: -.075em; margin: .13em 0 .16em -.045em; }
-h1 span { color: var(--accent); }
+h1 { font: 700 clamp(4rem,7.8vw,7rem)/1.08 var(--serif); letter-spacing: -.055em; margin: .13em 0 .16em -.045em; }
 .kicker, .deck { margin: 0; }
 .deck { font: 400 clamp(16px,1.35vw,19px)/1.6 var(--serif); max-width: 50ch; }
 .model { border-block: 1px solid var(--line); padding-block: 24px; margin-bottom: 24px; }
@@ -245,8 +251,8 @@ fieldset, .filebtn input, .writegrid > *, .controls > *, .settings > *, .corpus,
 @media(max-width:650px) {
   main { width: 91%; }
   .brand span, .gh { display: none; }
-  .brand strong { margin-left: .6rem; padding-left: .6rem; font-size: .88rem; }
-  .brand svg { width: 39px; }
+  .brand strong { font-size: 1rem; }
+  .brand svg { width: 28px; }
   .tools { font-size: .81rem; }
   .tools #theme { width: 32px; height: 32px; }
   .tabs { justify-content: space-between; }

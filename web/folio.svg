@@ -1,29 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 264" fill="#191916">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 264" fill="#1d1b17">
   <defs>
     <pattern id="etch" width="4" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
-      <path d="M0 0V5" fill="none" stroke="#191916" stroke-width="2"/>
+      <path d="M0 0V5" fill="none" stroke="#1d1b17" stroke-width="2"/>
     </pattern>
     <g id="leaf">
       <path d="M0 0L-210 -31 -176 -104 -36 -83 0 -45" fill="url(#etch)"/>
-      <path d="M0 -5L-213 -38 -171 -111Q-48 -118 0 -53" stroke="#191916" stroke-width="2.5"/>
-      <path d="M0 -13L-200 -43 -163 -117Q-55 -119 0 -54Z" stroke="#191916" stroke-width="2" fill="#f8f7f2"/>
-      <path d="M0 -14Q-32 -48 -190 -53L-154 -127Q-43 -122 0 -65Z" stroke="#191916" stroke-width="2" fill="#f8f7f2"/>
-      <path d="M0 -14Q-31 -55 -177 -63L-140 -136Q-41 -123 0 -68Z" stroke="#191916" stroke-width="2" fill="#f8f7f2"/>
-      <path d="M0 -14Q-19 -59 -160 -76L-124 -147Q-31 -126 0 -68Z" stroke="#191916" stroke-width="2" fill="#f8f7f2"/>
-      <path d="M0 -14Q-17 -68 -139 -89L-103 -165Q-21 -138 0 -68Z" stroke="#191916" stroke-width="2" fill="#f8f7f2"/>
-      <path d="M0 -14Q-13 -80 -108 -101L-79 -177Q-22 -153 0 -68Z" stroke="#191916" stroke-width="2" fill="#f8f7f2"/>
-      <path d="M0 -14Q-7 -97 -71 -114L-51 -184Q-11 -151 0 -68Z" stroke="#191916" stroke-width="2" fill="#f8f7f2"/>
+      <path d="M0 -5L-213 -38 -171 -111Q-48 -118 0 -53" stroke="#1d1b17" stroke-width="2.5"/>
+      <path d="M0 -13L-200 -43 -163 -117Q-55 -119 0 -54Z" stroke="#1d1b17" stroke-width="2" fill="#f4f0e8"/>
+      <path d="M0 -14Q-32 -48 -190 -53L-154 -127Q-43 -122 0 -65Z" stroke="#1d1b17" stroke-width="2" fill="#f4f0e8"/>
+      <path d="M0 -14Q-31 -55 -177 -63L-140 -136Q-41 -123 0 -68Z" stroke="#1d1b17" stroke-width="2" fill="#f4f0e8"/>
+      <path d="M0 -14Q-19 -59 -160 -76L-124 -147Q-31 -126 0 -68Z" stroke="#1d1b17" stroke-width="2" fill="#f4f0e8"/>
+      <path d="M0 -14Q-17 -68 -139 -89L-103 -165Q-21 -138 0 -68Z" stroke="#1d1b17" stroke-width="2" fill="#f4f0e8"/>
+      <path d="M0 -14Q-13 -80 -108 -101L-79 -177Q-22 -153 0 -68Z" stroke="#1d1b17" stroke-width="2" fill="#f4f0e8"/>
+      <path d="M0 -14Q-7 -97 -71 -114L-51 -184Q-11 -151 0 -68Z" stroke="#1d1b17" stroke-width="2" fill="#f4f0e8"/>
       <path d="M0 -15Q-15 -60 -43 -70L-23 -140Q-5 -110 0 -75Z" fill="url(#etch)"/>
       <path d="M-180 -51L-198 -47 -75 -27Z"/>
     </g>
   </defs>
-  <circle cx="260" cy="125" r="109" fill="#ff4a12"/>
-  <circle cx="260" cy="125" r="121" fill="none" stroke="#191916" stroke-width="1.5" stroke-dasharray="1 5"/>
+  <circle cx="260" cy="125" r="109" fill="#c8432a"/>
+  <circle cx="260" cy="125" r="121" fill="none" stroke="#1d1b17" stroke-width="1.5" stroke-dasharray="1 5"/>
   <g transform="translate(260 256)">
     <use href="#leaf"/><use href="#leaf" transform="scale(-1 1)"/>
   </g>
   <path d="M245 241Q254 253 275 241L275 247Q258 261 245 247Z"/>
-  <path d="M259 235L261 23" stroke="#191916" stroke-dasharray="1 4"/>
+  <path d="M259 235L261 23" stroke="#1d1b17" stroke-dasharray="1 4"/>
   <g font-family="Georgia,serif" text-anchor="middle">
     <text x="153" y="91" transform="rotate(-23 153 100)" font-size="66" font-style="italic">R</text>
     <text x="202" y="61" font-size="50">o</text>
@@ -39,5 +39,5 @@
     <text x="150" y="29" font-size="18">y</text>
     <text x="449" y="116" font-size="26">!</text>
   </g>
-  <path d="M31 216h129m207 0h122M45 82l18 14M464 68l-20 19" stroke="#191916"/>
+  <path d="M31 216h129m207 0h122M45 82l18 14M464 68l-20 19" stroke="#1d1b17"/>
 </svg>

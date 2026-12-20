@@ -9,7 +9,7 @@ const T = {
     skip: 'İçeriğe geç',
     tagline: 'Sinir ağı kullanmadan metin üretimi',
     pitch: 'Romeo şimdi ne derdi? Harf harf yazan bir dil modeli geliştirdim. Yazdığı herhangi bir harfe tıkla, onu hangi olasılıkla seçtiğini gör.',
-    story: 'Cahit Karahan · Deney notları', related: 'OdyssNet deneyleri',
+    story: 'Deney notları', related: 'OdyssNet deneyleri',
     tabWrite: 'Yaz', tabWhy: 'Neden bu harf?', tabZip: 'Sıkıştır', tabProof: 'Kanıt', tabHow: 'Nasıl çalışır',
     pro: 'Pro mod',
     step1: 'Okuyacağı metni seç',
@@ -108,7 +108,7 @@ function saveSetting(key, value) { try { localStorage.setItem(key, value); } cat
 function setTheme(dark) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   $('#theme').setAttribute('aria-pressed', String(dark));
-  $('meta[name=theme-color]').content = dark ? '#191916' : '#f8f7f2';
+  $('meta[name=theme-color]').content = dark ? '#16150f' : '#f4f0e8';
 }
 setTheme(readSetting('c7.theme') === 'dark');
 $('#theme').onclick = () => {
@@ -124,7 +124,6 @@ const dec = (x, d) => Number(x).toLocaleString(loc(), { minimumFractionDigits: d
 function applyLang() {
   document.documentElement.lang = lang;
   const tr = lang === 'tr';
-  $('#creator').href = 'https://theomgdev.github.io/' + (tr ? 'tr/' : '');
   $('#case').href = 'https://theomgdev.github.io/' + (tr ? 'tr/projeler/' : 'projects/') + 'charlie7/';
   $('#theme').setAttribute('aria-label', tr ? 'Koyu tema' : 'Dark mode');
   $('#prompt').setAttribute('aria-label', tr ? 'İlk satır' : 'Opening line');
