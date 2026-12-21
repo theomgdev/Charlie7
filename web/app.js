@@ -124,7 +124,7 @@ const dec = (x, d) => Number(x).toLocaleString(loc(), { minimumFractionDigits: d
 function applyLang() {
   document.documentElement.lang = lang;
   const tr = lang === 'tr';
-  $('#case').href = 'https://theomgdev.github.io/' + (tr ? 'tr/projeler/' : 'projects/') + 'charlie7/';
+  $('#case').href = 'https://cahitkarahan.com/' + (tr ? 'tr/projeler/' : 'projects/') + 'charlie7/';
   $('#theme').setAttribute('aria-label', tr ? 'Koyu tema' : 'Dark mode');
   $('#prompt').setAttribute('aria-label', tr ? 'İlk satır' : 'Opening line');
   $('#ownText').setAttribute('aria-label', t('cOwn'));

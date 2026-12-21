@@ -6,7 +6,7 @@
 Standart Shakespeare testinde küçük bir transformer ile başa baş, bir milyon karakter önceki metni hatırlıyor, PPMd'den daha iyi sıkıştırıyor ve tarayıcında çalışıyor.</p>
 
 <p align="center">
-<a href="https://theomgdev.github.io/Charlie7/"><b>Tarayıcında dene</b></a> ·
+<a href="https://charlie7.cahitkarahan.com/"><b>Tarayıcında dene</b></a> ·
 <a href="BENCHMARKS.md">Benchmarklar</a> ·
 <a href="THEORY.md">Teori</a> ·
 <a href="README.md">English</a>
@@ -35,7 +35,7 @@ Transformer ile başa baş, önünde değil: fark %0,1. Önemli olan, oraya yaln
 
 ## Dene
 
-**Tarayıcıda:** **[theomgdev.github.io/Charlie7](https://theomgdev.github.io/Charlie7/)** adresini aç, Shakespeare, Osmanlı tarihi ya da kendi metnini seç, *Öğret*'e bas, sonra *Yaz*. Hiçbir şey yüklenmez; eğitim cihazında 10–20 saniyede biter. *Pro mod* tüm ayarları gösterir. Sağ üstteki düğmeyle arayüz Türkçe olur.
+**Tarayıcıda:** **[charlie7.cahitkarahan.com](https://charlie7.cahitkarahan.com/)** adresini aç, Shakespeare, Osmanlı tarihi ya da kendi metnini seç, *Öğret*'e bas, sonra *Yaz*. Hiçbir şey yüklenmez; eğitim cihazında 10–20 saniyede biter. *Pro mod* tüm ayarları gösterir. Sağ üstteki düğmeyle arayüz Türkçe olur.
 
 **Komut satırından** (Node 18 ya da üstü):
 

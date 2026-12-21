@@ -7,7 +7,7 @@ node bench/run.js          # ~6 minutes, writes bench/results/results.{json,md}
 node bench/run.js --quick  # 20-second smoke test on small slices
 ```
 
-The run behind this page: Charlie7 2.0.0, Node 22, one core of a 4-core Intel Xeon cloud machine, 2026-12-17. Raw output: [bench/results/results.json](bench/results/results.json). The test page of the [web interface](https://theomgdev.github.io/Charlie7/#proof) shows the same file, and can re-score the held-out text in your own browser.
+The run behind this page: Charlie7 2.0.0, Node 22, one core of a 4-core Intel Xeon cloud machine, 2026-12-17. Raw output: [bench/results/results.json](bench/results/results.json). The test page of the [web interface](https://charlie7.cahitkarahan.com/#proof) shows the same file, and can re-score the held-out text in your own browser.
 
 Türkçe: [README_TR.md](README_TR.md#kanıt-benchmarklar).
 

@@ -21,6 +21,6 @@
   "engines": { "node": ">=18" },
   "keywords": ["language-model", "text-generation", "kneser-ney", "pitman-yor", "context-mixing", "compression", "n-gram", "markov", "statistics", "no-neural-network"],
   "repository": { "type": "git", "url": "git+https://github.com/theomgdev/Charlie7.git" },
-  "homepage": "https://theomgdev.github.io/Charlie7/",
+  "homepage": "https://charlie7.cahitkarahan.com/",
   "license": "MIT"
 }

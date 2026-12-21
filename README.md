@@ -6,7 +6,7 @@
 Matches a small transformer on the standard Shakespeare benchmark, remembers text from a million characters back, compresses better than PPMd, and runs in your browser.</p>
 
 <p align="center">
-<a href="https://theomgdev.github.io/Charlie7/"><b>Try it in your browser</b></a> ·
+<a href="https://charlie7.cahitkarahan.com/"><b>Try it in your browser</b></a> ·
 <a href="BENCHMARKS.md">Benchmarks</a> ·
 <a href="THEORY.md">How it works</a> ·
 <a href="README_TR.md">Türkçe</a>
@@ -35,7 +35,7 @@ On par with the transformer, not ahead of it: the difference is 0.1%. The point 
 
 ## Try it
 
-**In the browser:** open **[theomgdev.github.io/Charlie7](https://theomgdev.github.io/Charlie7/)**, pick Shakespeare, Ottoman history (Turkish) or your own text, press *Teach it*, then *Write*. Nothing is uploaded; training happens on your device in about 10–20 seconds. *Pro mode* shows every setting.
+**In the browser:** open **[charlie7.cahitkarahan.com](https://charlie7.cahitkarahan.com/)**, pick Shakespeare, Ottoman history (Turkish) or your own text, press *Teach it*, then *Write*. Nothing is uploaded; training happens on your device in about 10–20 seconds. *Pro mode* shows every setting.
 
 **From the command line** (Node 18 or newer):
 
